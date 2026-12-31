@@ -297,6 +297,59 @@
     "verified": true
   },
   {
+    "id": "cplx-adc9d3a9",
+    "date": null,
+    "created_date": "2026-12-31",
+    "topic_key": "complex",
+    "topics": [
+      "Complex Numbers",
+      "Modular Arithmetic",
+      "Geometry"
+    ],
+    "chapter": "Complex Numbers",
+    "difficulty": "Core",
+    "source": "Free ISC Generator API",
+    "title": "Rotations by i",
+    "question": "Simplify the complex expression:  i^2093 + i^2094",
+    "answer_display": "−1 + i",
+    "accepted": [
+      "-1+i"
+    ],
+    "answer_type": "complex",
+    "answer_numeric": null,
+    "answer_complex": [
+      -1,
+      1
+    ],
+    "steps": [
+      {
+        "eq": "i^2093 + i^2094",
+        "say": "On the Argand plane, multiplying by i simply rotates a vector ninety degrees counter-clockwise."
+      },
+      {
+        "eq": "i⁴ = 1   (full 360° loop)",
+        "say": "Four rotations bring you straight back to one, so only the remainder when dividing each exponent by four matters."
+      },
+      {
+        "eq": "2093 ≡ 1 (mod 4),   2094 ≡ 2 (mod 4)",
+        "say": "Dividing by four gives remainders 1 and 2."
+      },
+      {
+        "eq": "Result  =  −1 + i",
+        "say": "Adding the two vectors tip to tail on the unit circle gives minus 1 + i."
+      }
+    ],
+    "visual": {
+      "type": "complex",
+      "r1": 1,
+      "r2": 2,
+      "re": -1,
+      "im": 1,
+      "base": 2093
+    },
+    "verified": true
+  },
+  {
     "id": "cplx-a630073e",
     "date": null,
     "created_date": "2026-12-31",

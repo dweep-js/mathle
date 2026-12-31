@@ -308,7 +308,7 @@ class MathleHandler(BaseHTTPRequestHandler):
                     "triggered": triggered,
                     "steps": q.get("steps", []),
                     "answer_display": q.get("answer_display", ""),
-                    "message": "Video queued on GitHub Actions (~60s) — here is the step-by-step solution meanwhile!" if triggered else "Video not rendered yet — here is the step-by-step solution!",
+                    "message": "Video is rendering on GitHub Actions (~1–2 min) — here is the step-by-step solution meanwhile." if triggered else "Video has not been rendered yet — here is the step-by-step solution.",
                 })
                 return
 

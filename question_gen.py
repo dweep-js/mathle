@@ -1025,6 +1025,16 @@ def find_question_by_id(qid):
     found = db.get_question_by_id(qid)
     if found:
         return found
+    # Check GitHub Question Bank so Vercel cold starts always locate saved questions!
+    try:
+        import github_bank
+        if github_bank.is_enabled():
+            bank, _ = github_bank.load_bank()
+            for item in bank:
+                if item.get("id") == qid:
+                    return item
+    except Exception:
+        pass
     if not CACHE_DAILY.exists():
         return None
     direct = CACHE_DAILY / f"id-{qid}.json"

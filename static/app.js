@@ -256,10 +256,12 @@
             <div style="color:#908caa;font-size:0.84rem;margin-top:3px;">${esc(s.say || "")}</div>
           </div>`)
           .join("");
-        videoError.innerHTML = `<div style="color:#ebbcba;font-weight:600;font-size:0.95rem;margin-bottom:6px;white-space:normal;font-family:var(--font-sans);">⏳ ${esc(data.message || "Rendering video...")}</div>${stepRows}`;
-        videoError.style.color = "#e0def4";
+        videoError.innerHTML = `<div style="color:var(--rose);font-weight:600;font-size:0.94rem;margin-bottom:8px;">${esc(data.message || "Rendering video...")}</div>${stepRows}<div style="margin-top:12px;"><button type="button" class="ghost-btn js-retry-vid">Check Video Again</button></div>`;
+        videoError.style.color = "var(--text)";
         videoError.classList.remove("hidden");
-        videoStatusTag.textContent = data.triggered ? "Queued on GitHub Actions" : "Step-by-Step Solution";
+        const rv = videoError.querySelector(".js-retry-vid");
+        if (rv) rv.addEventListener("click", () => { delete videoUrlCache[q.id]; openVideoModal(q, answerDisplay); });
+        videoStatusTag.textContent = data.triggered ? "Rendering (~1–2 min)" : "Step-by-Step Solution";
         return;
       }
       const url = data.video_url + (data.remote ? "" : "?v=" + Date.now());

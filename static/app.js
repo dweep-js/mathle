@@ -346,13 +346,17 @@
           setAct(q, { solved: true, attempted: true, typed_answer: ans, answer_display: data.expected });
           renderProgress();
           renderView();
-          openPlayer(q, data.expected);
+          setTimeout(() => openPlayer(q, data.expected), 180);
         } else {
           setAct(q, { attempted: true, typed_answer: ans });
           renderProgress();
           banner.className = "banner err";
           banner.innerHTML = `Not quite (<b>${esc(ans)}</b>). Try again — or click <i>Show Answer</i> (permanently locks it and plays the walkthrough).`;
           banner.classList.remove("hidden");
+          input.classList.remove("shake");
+          void input.offsetWidth;
+          input.classList.add("shake");
+          input.select();
         }
       });
     }

@@ -1269,6 +1269,8 @@
     dom.exploreReset = document.getElementById("playerExploreReset");
 
     dom.playBtn.addEventListener("click", togglePlay);
+    dom.svg.parentElement.addEventListener("click", togglePlay);
+    dom.svg.parentElement.title = "Click to play / pause (Space)";
     dom.prevBtn.addEventListener("click", () => jumpStep(-1));
     dom.nextBtn.addEventListener("click", () => jumpStep(1));
     dom.scrub.addEventListener("input", () => {

@@ -286,21 +286,33 @@ class MathleHandler(BaseHTTPRequestHandler):
                 gh_tok = os.environ.get("GITHUB_TOKEN", "")
                 gh_repo = os.environ.get("GITHUB_REPO", "")
                 if gh_tok and gh_repo:
+                    gh_headers = {
+                        "Authorization": f"Bearer {gh_tok}",
+                        "Accept": "application/vnd.github+json",
+                        "X-GitHub-Api-Version": "2022-11-28",
+                        "User-Agent": "Mathle/1.0",
+                        "Content-Type": "application/json",
+                    }
                     try:
-                        dreq = urllib.request.Request(
-                            f"https://api.github.com/repos/{gh_repo}/actions/workflows/daily-render.yml/dispatches",
-                            data=json.dumps({"ref": "main", "inputs": {"question_id": q["id"]}}).encode("utf-8"),
-                            method="POST",
-                            headers={
-                                "Authorization": f"Bearer {gh_tok}",
-                                "Accept": "application/vnd.github+json",
-                                "X-GitHub-Api-Version": "2022-11-28",
-                                "User-Agent": "Mathle/1.0",
-                                "Content-Type": "application/json",
-                            },
+                        # Guard: never stack duplicate workflow runs across any active state
+                        chk_req = urllib.request.Request(
+                            f"https://api.github.com/repos/{gh_repo}/actions/workflows/daily-render.yml/runs?per_page=10",
+                            headers=gh_headers,
                         )
-                        urllib.request.urlopen(dreq, timeout=6).read()
-                        triggered = True
+                        with urllib.request.urlopen(chk_req, timeout=5) as cr:
+                            cdata = json.loads(cr.read().decode("utf-8"))
+                            busy = any(r.get("status") != "completed" for r in cdata.get("workflow_runs", []))
+                        if busy:
+                            triggered = True
+                        else:
+                            dreq = urllib.request.Request(
+                                f"https://api.github.com/repos/{gh_repo}/actions/workflows/daily-render.yml/dispatches",
+                                data=json.dumps({"ref": "main", "inputs": {"question_id": q["id"]}}).encode("utf-8"),
+                                method="POST",
+                                headers=gh_headers,
+                            )
+                            urllib.request.urlopen(dreq, timeout=6).read()
+                            triggered = True
                     except Exception:
                         pass
                 self._send_json({

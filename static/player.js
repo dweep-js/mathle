@@ -1325,12 +1325,17 @@
   }
 
   function syncQuickButtons() {
-    dom.voiceBtn.textContent = prefs.voiceEnabled ? "Voice On" : "Muted";
-    dom.voiceBtn.classList.toggle("is-on", Boolean(prefs.voiceEnabled));
-    dom.bgBtn.textContent = prefs.videoBg === "white" ? "White BG" : "Black BG";
+    if (dom.voiceBtn) {
+      dom.voiceBtn.textContent = prefs.voiceEnabled ? "Voice On" : "Muted";
+      dom.voiceBtn.classList.toggle("is-on", Boolean(prefs.voiceEnabled));
+    }
+    if (dom.bgBtn) {
+      dom.bgBtn.textContent = prefs.videoBg === "white" ? "White BG" : "Black BG";
+    }
   }
 
   function buildStepDots(count) {
+    if (!dom.stepDots) return;
     dom.stepDots.innerHTML = "";
     for (let i = 0; i < count; i++) {
       const b = document.createElement("button");

@@ -199,6 +199,59 @@
     "verified": true
   },
   {
+    "id": "cplx-a630073e",
+    "date": null,
+    "created_date": "2026-12-31",
+    "topic_key": "complex",
+    "topics": [
+      "Complex Numbers",
+      "Modular Arithmetic",
+      "Geometry"
+    ],
+    "chapter": "Complex Numbers",
+    "difficulty": "Core",
+    "source": "Free ISC Generator API",
+    "title": "Rotations by i",
+    "question": "Simplify the complex expression:  i^2038 + i^2039",
+    "answer_display": "−1 − i",
+    "accepted": [
+      "-1-i"
+    ],
+    "answer_type": "complex",
+    "answer_numeric": null,
+    "answer_complex": [
+      -1,
+      -1
+    ],
+    "steps": [
+      {
+        "eq": "i^2038 + i^2039",
+        "say": "On the Argand plane, multiplying by i simply rotates a vector ninety degrees counter-clockwise."
+      },
+      {
+        "eq": "i⁴ = 1   (full 360° loop)",
+        "say": "Four rotations bring you straight back to one, so only the remainder when dividing each exponent by four matters."
+      },
+      {
+        "eq": "2038 ≡ 2 (mod 4),   2039 ≡ 3 (mod 4)",
+        "say": "Dividing by four gives remainders 2 and 3."
+      },
+      {
+        "eq": "Result  =  −1 − i",
+        "say": "Adding the two vectors tip to tail on the unit circle gives minus 1 minus  i."
+      }
+    ],
+    "visual": {
+      "type": "complex",
+      "r1": 2,
+      "r2": 3,
+      "re": -1,
+      "im": -1,
+      "base": 2038
+    },
+    "verified": true
+  },
+  {
     "id": "bin-c1b77607",
     "date": null,
     "created_date": "2026-12-31",

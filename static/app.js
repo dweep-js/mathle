@@ -145,7 +145,39 @@
   const tabDailyBtn = document.getElementById("tabDailyBtn");
   const tabRandomBtn = document.getElementById("tabRandomBtn");
   const tabSolveBtn = document.getElementById("tabSolveBtn");
+  const SOLVE_KEY_STORAGE = "mathle-solve-key-v1";
+  const SOLVE_UNLOCK_FLAG = "mathle-solve-enabled-v1";
   let lastSolvedLesson = null;
+
+  function getSolveKey() {
+    try { return localStorage.getItem(SOLVE_KEY_STORAGE) || ""; } catch (_) { return ""; }
+  }
+  function setSolveKey(val) {
+    try {
+      if (val) localStorage.setItem(SOLVE_KEY_STORAGE, val);
+      else localStorage.removeItem(SOLVE_KEY_STORAGE);
+    } catch (_) {}
+  }
+  function isSolveVisible() {
+    try {
+      const qs = new URLSearchParams(window.location.search);
+      if (qs.get("solve") === "1") {
+        localStorage.setItem(SOLVE_UNLOCK_FLAG, "1");
+        return true;
+      }
+      if (qs.get("solve") === "0") {
+        localStorage.removeItem(SOLVE_UNLOCK_FLAG);
+        localStorage.removeItem(SOLVE_KEY_STORAGE);
+        return false;
+      }
+      return localStorage.getItem(SOLVE_UNLOCK_FLAG) === "1" || Boolean(getSolveKey());
+    } catch (_) {
+      return false;
+    }
+  }
+  if (tabSolveBtn && isSolveVisible()) {
+    tabSolveBtn.classList.remove("hidden");
+  }
 
   // Settings DOM (ONLY Voice & Video Background)
   const settingsModal = document.getElementById("settingsModal");
@@ -404,18 +436,47 @@
     return card;
   }
 
-  function renderSolveView() {
+  function renderSolveView(unlockErr = "") {
+    const savedKey = getSolveKey();
     const card = document.createElement("section");
     card.className = "post-card featured";
+
+    if (!savedKey) {
+      card.innerHTML = `
+        <div class="post-head">
+          <span class="pill rose">Owner Only</span>
+          <span class="gen-date">Protected by SOLVE_SECRET</span>
+        </div>
+        <h2 class="post-title">Unlock Study Solver</h2>
+        <form class="type-form js-unlock-form" autocomplete="off">
+          <input type="password" class="js-unlock-in" placeholder="Enter your SOLVE_SECRET passkey" />
+          <button type="submit" class="btn primary">Unlock</button>
+        </form>
+        <div class="banner err ${unlockErr ? "" : "hidden"} js-unlock-err">${esc(unlockErr)}</div>
+      `;
+      const uf = card.querySelector(".js-unlock-form");
+      const uin = card.querySelector(".js-unlock-in");
+      uf.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const k = uin.value.trim();
+        if (!k) return uin.focus();
+        setSolveKey(k);
+        renderView();
+      });
+      feedContainer.appendChild(card);
+      return;
+    }
+
     card.innerHTML = `
       <div class="post-head">
-        <span class="pill rose">Study Solver</span>
-        <span class="gen-date">Not saved to streak or feed</span>
+        <span class="pill rose">Private Study Solver</span>
+        <span class="gen-date">Owner only · not saved to feed</span>
       </div>
       <h2 class="post-title">Turn any question into a lesson</h2>
       <textarea class="solve-textarea js-solve-in" placeholder="Paste any math problem you're studying (e.g. Evaluate ∫ x·e^x dx, or Find the sum of 1/2 + 2/4 + 3/8 + …)…">${esc(lastSolvedLesson ? lastSolvedLesson.question : "")}</textarea>
       <div class="solve-actions">
-        <span class="solve-hint">Tip: press Ctrl+Enter · uses your server Gemini/Groq key</span>
+        <button type="button" class="ghost-btn js-solve-lock">Lock</button>
+        <span class="solve-hint">Ctrl+Enter · private</span>
         <button type="button" class="btn primary js-solve-go">Solve &amp; Animate</button>
       </div>
       <div class="banner err hidden js-solve-err"></div>
@@ -423,7 +484,13 @@
 
     const ta = card.querySelector(".js-solve-in");
     const go = card.querySelector(".js-solve-go");
+    const lockBtn = card.querySelector(".js-solve-lock");
     const errEl = card.querySelector(".js-solve-err");
+
+    lockBtn.addEventListener("click", () => {
+      setSolveKey("");
+      renderView();
+    });
 
     async function runSolve() {
       const text = ta.value.trim();
@@ -435,8 +502,22 @@
       go.disabled = true;
       go.textContent = "Solving…";
       try {
-        const { ok, data } = await apiPost("/api/solve", { question: text });
-        if (!ok) throw new Error(data.error || "Could not solve right now.");
+        const resp = await fetch("/api/solve", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Solve-Key": getSolveKey(),
+          },
+          body: JSON.stringify({ question: text }),
+        });
+        const data = await resp.json();
+        if (resp.status === 403) {
+          setSolveKey("");
+          feedContainer.innerHTML = "";
+          renderSolveView(data.error || "Invalid owner passkey.");
+          return;
+        }
+        if (!resp.ok) throw new Error(data.error || "Could not solve right now.");
         lastSolvedLesson = data.lesson;
         renderView();
         openPlayer(data.lesson, data.lesson.answer_display);

@@ -293,6 +293,52 @@
     "verified": true
   },
   {
+    "id": "para-62eb0d36",
+    "date": null,
+    "created_date": "2026-12-31",
+    "topic_key": "parabola",
+    "topics": [
+      "Conic Sections",
+      "Coordinate Geometry"
+    ],
+    "chapter": "Conic Sections",
+    "difficulty": "Core",
+    "source": "Free ISC Generator API",
+    "title": "Parabola Focal Distance",
+    "question": "A point P(x, y) lies on the parabola  y² = 16x. If its focal distance is 11, find x.",
+    "answer_display": "7",
+    "accepted": [
+      "7"
+    ],
+    "answer_type": "real",
+    "answer_numeric": 7.0,
+    "answer_complex": null,
+    "steps": [
+      {
+        "eq": "y² = 16x   ⇒   a = 4",
+        "say": "Compare y squared equals 16 x with the standard form 4 a x, so a equals 4. The focus sits at 4, zero, and the directrix is the vertical line x equals minus 4."
+      },
+      {
+        "eq": "PF = PM = x + a",
+        "say": "By definition of a parabola, the distance from point P to the focus always equals its horizontal distance to the directrix, which is x plus a."
+      },
+      {
+        "eq": "x + 4 = 11",
+        "say": "Plug in our focal distance of 11 to get x plus 4 equals 11."
+      },
+      {
+        "eq": "x = 7",
+        "say": "Subtracting 4 gives x equals 7."
+      }
+    ],
+    "visual": {
+      "type": "parabola",
+      "a": 4,
+      "x_val": 7
+    },
+    "verified": true
+  },
+  {
     "id": "odd-007e9354",
     "date": null,
     "created_date": "2026-12-31",

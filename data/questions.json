@@ -297,6 +297,55 @@
     "verified": true
   },
   {
+    "id": "drv-2fa09aac",
+    "date": null,
+    "created_date": "2026-12-31",
+    "topic_key": "derivative",
+    "topics": [
+      "Limits & Derivatives",
+      "Coordinate Geometry"
+    ],
+    "chapter": "Limits & Derivatives",
+    "difficulty": "Core",
+    "source": "Free ISC Generator API",
+    "title": "Slope of the Tangent",
+    "question": "Find the slope of the tangent line to  y = 2x² + 3x + 1  at  x = 1.",
+    "answer_display": "7",
+    "accepted": [
+      "7"
+    ],
+    "answer_type": "real",
+    "answer_numeric": 7.0,
+    "answer_complex": null,
+    "steps": [
+      {
+        "eq": "y = 2x² + 3x + 1",
+        "say": "The slope of the tangent line at any point is simply the instantaneous rate of change, which is the derivative."
+      },
+      {
+        "eq": "dy/dx  =  4x + 3",
+        "say": "Using the power rule, bring the exponent two down to get 4 x, and the derivative of the linear term is 3. The constant vanishes."
+      },
+      {
+        "eq": "At x = 1:  4(1) + 3",
+        "say": "Now substitute x equals 1 into the derivative to zoom straight in on the tangent at that exact point."
+      },
+      {
+        "eq": "Slope  =  7",
+        "say": "Simplifying gives a tangent slope of 7."
+      }
+    ],
+    "visual": {
+      "type": "derivative",
+      "a": 2,
+      "b": 3,
+      "c": 1,
+      "x0": 1,
+      "slope": 7
+    },
+    "verified": true
+  },
+  {
     "id": "cplx-adc9d3a9",
     "date": null,
     "created_date": "2026-12-31",

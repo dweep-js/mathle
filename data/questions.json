@@ -195,6 +195,54 @@
     "verified": true
   },
   {
+    "id": "odd-007e9354",
+    "date": null,
+    "created_date": "2026-12-31",
+    "topic_key": "odd_squares",
+    "topics": [
+      "Sequences & Series",
+      "Visual Proofs",
+      "Number Theory"
+    ],
+    "chapter": "Sequences & Series",
+    "difficulty": "Core",
+    "source": "Free ISC Generator API",
+    "title": "Sum of Odd Numbers",
+    "question": "Find the exact sum of the first 12 odd positive integers:  1 + 3 + 5 + … + 23",
+    "answer_display": "144",
+    "accepted": [
+      "144"
+    ],
+    "answer_type": "real",
+    "answer_numeric": 144.0,
+    "answer_complex": null,
+    "steps": [
+      {
+        "eq": "1 + 3 + 5 + … + 23",
+        "say": "Watch what happens when you build this sum out of unit square tiles."
+      },
+      {
+        "eq": "1 = 1²,   1+3 = 2²,   1+3+5 = 3²",
+        "say": "Each consecutive odd number wraps snugly around the previous square as an L-shaped layer with no gaps."
+      },
+      {
+        "eq": "1 + 3 + … + (2n − 1) = n²   (n = 12)",
+        "say": "So adding the first 12 odd numbers builds a complete 12 by 12 square."
+      },
+      {
+        "eq": "Sum = 12² = 144",
+        "say": "12 squared equals 144."
+      }
+    ],
+    "visual": {
+      "type": "odd_squares",
+      "n": 8,
+      "real_n": 12,
+      "ans": 144
+    },
+    "verified": true
+  },
+  {
     "id": "line-cff5da1b",
     "date": null,
     "created_date": "2026-12-31",

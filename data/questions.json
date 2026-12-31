@@ -146,5 +146,54 @@
       "d": 2
     },
     "verified": true
+  },
+  {
+    "id": "bin-c1b77607",
+    "date": null,
+    "created_date": "2026-12-31",
+    "topic_key": "binomial",
+    "topics": [
+      "Binomial Theorem",
+      "Permutations & Combinations",
+      "Algebra"
+    ],
+    "chapter": "Binomial Theorem",
+    "difficulty": "Tricky",
+    "source": "Free Verified API",
+    "title": "Hidden Binomial Term",
+    "question": "Find the coefficient of x^2 in the expansion of  (2x + 1)^3.",
+    "answer_display": "12",
+    "accepted": [
+      "12"
+    ],
+    "answer_type": "real",
+    "answer_numeric": 12.0,
+    "answer_complex": null,
+    "steps": [
+      {
+        "eq": "T(r+1) = C(3, r) · (2x)^(3−r) · 1^r",
+        "say": "Every term in the binomial expansion chooses how many factors contribute x and how many contribute the constant."
+      },
+      {
+        "eq": "Need x^2  ⇒  r = 1",
+        "say": "To get x to the power 2, we must pick the constant 1 exactly 1 times."
+      },
+      {
+        "eq": "C(3, 1) · 2^2 · 1^1 = 3 · 4 · 1",
+        "say": "Remember to raise the coefficient 2 to the power 2 as well."
+      },
+      {
+        "eq": "Coefficient = 12",
+        "say": "Multiplying all three factors gives a coefficient of 12."
+      }
+    ],
+    "visual": {
+      "type": "binomial",
+      "n": 3,
+      "r": 1,
+      "a": 2,
+      "b": 1
+    },
+    "verified": true
   }
 ]

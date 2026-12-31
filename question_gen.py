@@ -658,7 +658,7 @@ GENERATORS = [
 # ---------------------------------------------------------------------------
 # Optional Free LLM APIs (Google Gemini Free Tier / Groq Free Tier)
 # ---------------------------------------------------------------------------
-LLM_PROMPT = """You are writing today's featured visual mathematics puzzle for "Daily Proof", a 3Blue1Brown-inspired daily math site.
+LLM_PROMPT = """You are writing today's featured visual mathematics puzzle for "Mathle", a 3Blue1Brown-inspired daily math site.
 
 === AUDIENCE & GOLDILOCKS DIFFICULTY ===
 Design ONE original, genuinely clever problem that sits right in the sweet spot for anyone from Class 10 through early College:
@@ -778,7 +778,7 @@ def _call_groq(api_key, seed):
         headers={
             "Content-Type": "application/json",
             "Authorization": f"Bearer {api_key}",
-            "User-Agent": "DailyProof/1.0",
+            "User-Agent": "Mathle/1.0",
         },
         method="POST",
     )

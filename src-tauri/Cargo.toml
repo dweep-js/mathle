@@ -1,8 +1,8 @@
 [package]
-name = "daily-proof"
+name = "mathle"
 version = "0.1.0"
 edition = "2021"
-description = "Daily Proof — Visual Math Desktop App (Rosé Pine + Manim + Neural TTS)"
+description = "Mathle — Visual Math Desktop App (Rosé Pine + Manim + Neural TTS)"
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }

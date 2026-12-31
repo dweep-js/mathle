@@ -3,7 +3,7 @@
   const S = window.DailyMath.scenes;
   const E = window.DailyMath.engine;
 
-  const STORAGE_KEY = "daily-proof-isc11-v1";
+  const STORAGE_KEY = "mathle-isc11-v1";
   const SPEEDS = [0.75, 1, 1.5, 2];
 
   // Anchor so 2026-12-31 opens on Day 1 and rotates smoothly every day after.

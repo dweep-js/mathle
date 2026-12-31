@@ -1,5 +1,5 @@
 """
-Multi-signal recommendation & adaptive learning algorithm for Daily Proof.
+Multi-signal recommendation & adaptive learning algorithm for Mathle.
 Combines 4 real signals (NOT just a raw likes counter):
   1. Beta-Bernoulli Thompson Sampling on likes & solves (explore vs. exploit)
   2. Ebbinghaus-style spacing & cooldown (no back-to-back topic spam; resurfaces stale chapters)

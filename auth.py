@@ -123,7 +123,7 @@ def exchange_code_for_user(code, redirect_uri):
     req = urllib.request.Request(
         "https://github.com/login/oauth/access_token",
         data=body,
-        headers={"Accept": "application/json", "Content-Type": "application/json", "User-Agent": "DailyProof/1.0"},
+        headers={"Accept": "application/json", "Content-Type": "application/json", "User-Agent": "Mathle/1.0"},
         method="POST",
     )
     with urllib.request.urlopen(req, timeout=15) as resp:
@@ -137,7 +137,7 @@ def exchange_code_for_user(code, redirect_uri):
         headers={
             "Authorization": f"Bearer {access_token}",
             "Accept": "application/vnd.github+json",
-            "User-Agent": "DailyProof/1.0",
+            "User-Agent": "Mathle/1.0",
         },
     )
     with urllib.request.urlopen(ureq, timeout=15) as resp:

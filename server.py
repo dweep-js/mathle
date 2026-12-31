@@ -483,7 +483,7 @@ class DailyProofHandler(BaseHTTPRequestHandler):
 def main():
     port = int(os.environ.get("PORT", "8765"))
     server = ThreadingHTTPServer(("127.0.0.1", port), DailyProofHandler)
-    print(f"Daily Proof (Rosé Pine + GitHub Bank + Manim TTS) running at http://127.0.0.1:{port}")
+    print(f"Mathle (Rosé Pine + GitHub Bank + Manim TTS) running at http://127.0.0.1:{port}")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

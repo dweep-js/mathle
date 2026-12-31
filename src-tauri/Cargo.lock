@@ -449,19 +449,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "daily-proof"
-version = "0.1.0"
-dependencies = [
- "chrono",
- "rand",
- "rusqlite",
- "serde",
- "serde_json",
- "tauri",
- "tauri-build",
-]
-
-[[package]]
 name = "darling"
 version = "0.24.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1667,6 +1654,19 @@ dependencies = [
  "log",
  "tendril",
  "web_atoms",
+]
+
+[[package]]
+name = "mathle"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "rand",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "tauri",
+ "tauri-build",
 ]
 
 [[package]]

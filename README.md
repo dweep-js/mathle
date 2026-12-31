@@ -1,4 +1,4 @@
-# Daily Proof — Daily Math Feed with Manim + Natural TTS
+# Mathle — Daily Math Puzzle with Manim + Natural TTS
 
 A local, verified, Class 11 ISC **one-question-a-day social feed** with:
 - **Free daily question API** (zero-key built-in verified ISC generators + optional free Google Gemini / Groq keys in Settings).

@@ -1,6 +1,6 @@
 {
-  "name": "Daily Proof — Visual Math",
-  "short_name": "Daily Proof",
+  "name": "Mathle — Visual Math",
+  "short_name": "Mathle",
   "description": "One verified visual math question a day with Manim animations, natural TTS, and Rosé Pine aesthetic.",
   "start_url": "/",
   "scope": "/",

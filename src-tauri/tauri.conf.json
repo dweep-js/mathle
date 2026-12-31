@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Daily Proof",
+  "productName": "Mathle",
   "version": "0.1.0",
-  "identifier": "com.dweep.dailyproof",
+  "identifier": "com.dweep.mathle",
   "build": {
     "frontendDist": "../static"
   },
@@ -10,7 +10,7 @@
     "withGlobalTauri": true,
     "windows": [
       {
-        "title": "Daily Proof — Visual Math",
+        "title": "Mathle — Visual Math",
         "width": 1100,
         "height": 840,
         "minWidth": 720,

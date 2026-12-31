@@ -157,5 +157,5 @@ fn main() {
             render_video
         ])
         .run(tauri::generate_context!())
-        .expect("error while running Daily Proof Tauri app");
+        .expect("error while running Mathle Tauri app");
 }

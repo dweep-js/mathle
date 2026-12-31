@@ -76,7 +76,7 @@ def build_manim_script(q, durations, pad=0.45):
     # Add breathing room after each step
     durs = [round(d + pad, 3) for d in durations]
     meta_json = json.dumps({
-        "title": q.get("title", "Daily Proof"),
+        "title": q.get("title", "Mathle"),
         "chapter": q.get("chapter", "Class 11 ISC"),
         "question": q.get("question", ""),
         "answer": q.get("answer_display", ""),

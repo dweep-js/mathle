@@ -1,4 +1,4 @@
-const CACHE_NAME = "daily-proof-v1";
+const CACHE_NAME = "mathle-v1";
 const SHELL_ASSETS = [
   "/",
   "/index.html",

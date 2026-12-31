@@ -1,5 +1,5 @@
 """
-Hybrid persistence layer for Daily Proof:
+Hybrid persistence layer for Mathle:
 - Uses PostgreSQL (e.g. Neon Serverless Postgres) when DATABASE_URL is set
   for fast, atomic likes, streaks, Show Answer locks, popularity, and questions.
 - Falls back cleanly to SQLite locally (or /tmp on Vercel without DATABASE_URL).
@@ -278,7 +278,7 @@ def save_question(q, assign_date=None):
                 q.get("chapter", "Class 11 ISC"),
                 q.get("difficulty", "Core"),
                 q.get("source", "Free Verified API"),
-                q.get("title", "Daily Proof"),
+                q.get("title", "Mathle"),
                 q["question"], q["answer_display"],
                 json.dumps(q.get("accepted", []), ensure_ascii=False),
                 q.get("answer_type", "real"),

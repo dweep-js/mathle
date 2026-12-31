@@ -49,7 +49,7 @@ jobs:
 
       - name: Commit rendered video
         run: |
-          git config user.name "daily-proof-bot"
+          git config user.name "mathle-bot"
           git config user.email "bot@users.noreply.github.com"
           git add videos/
           git diff --cached --quiet || git commit -m "chore: render daily Manim video"

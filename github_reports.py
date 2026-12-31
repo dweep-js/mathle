@@ -27,7 +27,7 @@ def _req(method, path, payload=None):
             "Authorization": f"Bearer {token}",
             "Accept": "application/vnd.github+json",
             "X-GitHub-Api-Version": "2022-11-28",
-            "User-Agent": "DailyProof/1.0",
+            "User-Agent": "Mathle/1.0",
             "Content-Type": "application/json",
         },
     )

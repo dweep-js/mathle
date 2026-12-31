@@ -1,4 +1,4 @@
-const CACHE_NAME = "mathle-v7";
+const CACHE_NAME = "mathle-v8";
 const SHELL_ASSETS = [
   "/",
   "/index.html",

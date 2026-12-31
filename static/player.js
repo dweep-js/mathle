@@ -52,6 +52,9 @@
   // Easing helpers
   const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
   const seg = (t, a, b) => clamp((t - a) / Math.max(0.0001, b - a));
+  // Step-locked choreography helper: ties an animation beat directly to spoken step `s`!
+  const at = (stepIdx, stepU, s, a = 0.06, b = 0.88) =>
+    stepIdx < s ? 0 : (stepIdx > s ? 1 : seg(stepU, a, b));
   const easeOut = (t) => 1 - Math.pow(1 - clamp(t), 3);
   const easeInOut = (t) => {
     const x = clamp(t);
@@ -368,33 +371,38 @@
       txt("Area(ACC′) = ab = ½c² sin 2θ", 735, 244, { fill: T.yellow, "font-size": 16 }, card);
 
       return {
-        update(u) {
-          drawStroke(sAB, seg(u, 0.02, 0.12));
-          drawStroke(sBC, seg(u, 0.08, 0.18));
-          drawStroke(sAC, seg(u, 0.14, 0.24));
-          fade(ra, seg(u, 0.18, 0.25));
-          pop(dA, Ax, By, seg(u, 0.04, 0.14));
-          pop(dB, Bx, By, seg(u, 0.10, 0.20));
-          pop(dC, Bx, Cy, seg(u, 0.16, 0.26));
-          fade(lA, seg(u, 0.08, 0.16));
-          fade(lB, seg(u, 0.14, 0.22));
-          fade(lC, seg(u, 0.20, 0.28));
-          fade(lSideA, seg(u, 0.20, 0.28));
-          fade(lSideB, seg(u, 0.24, 0.34));
-          fade(lSideC, seg(u, 0.20, 0.28));
-          drawStroke(arc1, seg(u, 0.22, 0.32));
-          fade(lTh, seg(u, 0.28, 0.36));
-          tri1.setAttribute("fill-opacity", `${T.fillAlpha * easeOut(seg(u, 0.20, 0.34))}`);
+        update(u, sIdx = 0, sU = u) {
+          // Step 0: Draw right triangle ABC with labeled sides & angle θ
+          drawStroke(sAB, at(sIdx, sU, 0, 0.04, 0.32));
+          drawStroke(sBC, at(sIdx, sU, 0, 0.22, 0.50));
+          drawStroke(sAC, at(sIdx, sU, 0, 0.40, 0.68));
+          fade(ra, at(sIdx, sU, 0, 0.52, 0.72));
+          pop(dA, Ax, By, at(sIdx, sU, 0, 0.12, 0.30));
+          pop(dB, Bx, By, at(sIdx, sU, 0, 0.28, 0.46));
+          pop(dC, Bx, Cy, at(sIdx, sU, 0, 0.46, 0.64));
+          fade(lA, at(sIdx, sU, 0, 0.20, 0.40));
+          fade(lB, at(sIdx, sU, 0, 0.36, 0.56));
+          fade(lC, at(sIdx, sU, 0, 0.52, 0.72));
+          fade(lSideA, at(sIdx, sU, 0, 0.58, 0.78));
+          fade(lSideC, at(sIdx, sU, 0, 0.64, 0.84));
+          drawStroke(arc1, at(sIdx, sU, 0, 0.64, 0.86));
+          fade(lTh, at(sIdx, sU, 0, 0.74, 0.92));
 
-          // Unfold mirror triangle ACC′
-          drawStroke(sBC2, seg(u, 0.36, 0.48));
-          drawStroke(sAC2, seg(u, 0.40, 0.52));
-          pop(dC2, Bx, C2y, seg(u, 0.46, 0.54));
-          fade(lC2, seg(u, 0.48, 0.56));
-          tri2.setAttribute("fill-opacity", `${T.fillAlpha * easeOut(seg(u, 0.48, 0.62))}`);
-          drawStroke(arc2, seg(u, 0.50, 0.62));
-          fade(l2Th, seg(u, 0.58, 0.66));
-          fade(card, seg(u, 0.32, 0.48), 10);
+          // Step 1: Pythagoras reveals base AB = b and fills triangle ABC
+          fade(lSideB, at(sIdx, sU, 1, 0.25, 0.65));
+          tri1.setAttribute("fill-opacity", `${T.fillAlpha * easeOut(at(sIdx, sU, 1, 0.18, 0.65))}`);
+
+          // Step 2: Mirror triangle across AB to form isosceles ACC′ and angle 2θ!
+          drawStroke(sBC2, at(sIdx, sU, 2, 0.10, 0.45));
+          drawStroke(sAC2, at(sIdx, sU, 2, 0.28, 0.64));
+          pop(dC2, Bx, C2y, at(sIdx, sU, 2, 0.46, 0.68));
+          fade(lC2, at(sIdx, sU, 2, 0.54, 0.74));
+          tri2.setAttribute("fill-opacity", `${T.fillAlpha * easeOut(at(sIdx, sU, 2, 0.45, 0.80))}`);
+          drawStroke(arc2, at(sIdx, sU, 2, 0.56, 0.84));
+          fade(l2Th, at(sIdx, sU, 2, 0.72, 0.92));
+
+          // Step 3+: Show ratio & area summary card
+          fade(card, at(sIdx, sU, 3, 0.10, 0.55), 10);
         },
       };
     }
@@ -421,27 +429,29 @@
       const xLbl = txt("x", 858, cy, { fill: T.muted, "font-size": 20, "font-style": "italic" }, stage);
 
       return {
-        update(u) {
-          fade(axes, seg(u, 0, 0.12));
-          fade(xLbl, seg(u, 0.04, 0.14));
-          drawStroke(curve, seg(u, 0.08, 0.34));
-          fade(guide, seg(u, 0.28, 0.42));
-          pop(hole, cx, hy, seg(u, 0.32, 0.44));
+        update(u, sIdx = 0, sU = u) {
+          fade(axes, at(sIdx, sU, 0, 0.04, 0.45));
+          fade(xLbl, at(sIdx, sU, 0, 0.25, 0.55));
+          drawStroke(curve, at(sIdx, sU, 0, 0.20, 0.82));
+          fade(guide, at(sIdx, sU, 2, 0.12, 0.55));
+          pop(hole, cx, hy, at(sIdx, sU, 1, 0.25, 0.65));
 
-          const slide = easeInOut(seg(u, 0.38, 0.84));
+          // Slide dots toward hole during Steps 5–6 (as x → 0 is narrated!)
+          const slide = easeInOut(at(sIdx, sU, 5, 0.06, 0.86));
           const xl = lerp(-2.3, -0.05, slide);
           const xr = lerp(2.3, 0.05, slide);
           dotL.setAttribute("cx", cx + xl * sx);
           dotL.setAttribute("cy", cy - (Math.sin(a * xl) / (b * xl)) * sy);
           dotR.setAttribute("cx", cx + xr * sx);
           dotR.setAttribute("cy", cy - (Math.sin(a * xr) / (b * xr)) * sy);
-          dotL.style.opacity = `${easeOut(seg(u, 0.34, 0.44))}`;
-          dotR.style.opacity = `${easeOut(seg(u, 0.34, 0.44))}`;
+          const showDots = at(sIdx, sU, 2, 0.35, 0.70);
+          dotL.style.opacity = `${showDots}`;
+          dotR.style.opacity = `${showDots}`;
 
-          const pulse = seg(u, 0.78, 0.96);
+          const pulse = at(sIdx, sU, 6, 0.06, 0.70);
           ring.setAttribute("r", `${12 + easeOut(pulse) * 26}`);
           ring.style.opacity = `${pulse > 0 ? (1 - pulse) * 0.95 : 0}`;
-          fade(lbl, seg(u, 0.68, 0.84), 8);
+          fade(lbl, at(sIdx, sU, 5, 0.48, 0.88), 8);
         },
       };
     }
@@ -476,13 +486,14 @@
       const lSlope = txt(`slope = ${slope}`, mx(x0) + 122, my(y0) + 34, { fill: T.yellow, "font-size": 24, "font-weight": 700 }, stage);
 
       return {
-        update(u) {
-          fade(axes, seg(u, 0, 0.10));
-          drawStroke(curve, seg(u, 0.05, 0.28));
-          pop(dotP, mx(x0), my(y0), seg(u, 0.20, 0.30));
-          fade(lP, seg(u, 0.24, 0.34));
+        update(u, sIdx = 0, sU = u) {
+          fade(axes, at(sIdx, sU, 0, 0.04, 0.40));
+          drawStroke(curve, at(sIdx, sU, 0, 0.16, 0.74));
+          pop(dotP, mx(x0), my(y0), at(sIdx, sU, 0, 0.56, 0.82));
+          fade(lP, at(sIdx, sU, 0, 0.64, 0.88));
 
-          const h = lerp(1.65, 0.001, easeInOut(seg(u, 0.32, 0.72)));
+          // Step 1 shows secant line + Q; Step 2 slides Q → P as "secant rotates into tangent" is spoken!
+          const h = sIdx < 2 ? 1.65 : lerp(1.65, 0.001, easeInOut(at(sIdx, sU, 2, 0.06, 0.86)));
           const qx = x0 + h, qy = fn(qx);
           const mCur = (qy - y0) / h;
           const x1 = x0 - 1.9, x2 = x0 + 1.9;
@@ -490,16 +501,16 @@
           secLine.setAttribute("y1", my(y0 + mCur * (x1 - x0)));
           secLine.setAttribute("x2", mx(x2));
           secLine.setAttribute("y2", my(y0 + mCur * (x2 - x0)));
-          secLine.style.opacity = `${easeOut(seg(u, 0.26, 0.34))}`;
+          secLine.style.opacity = `${at(sIdx, sU, 1, 0.22, 0.60)}`;
 
           dotQ.setAttribute("cx", mx(qx));
           dotQ.setAttribute("cy", my(qy));
-          dotQ.style.opacity = `${seg(u, 0.28, 0.36) * (1 - seg(u, 0.70, 0.78))}`;
+          dotQ.style.opacity = `${at(sIdx, sU, 1, 0.16, 0.50) * (1 - at(sIdx, sU, 2, 0.80, 0.96))}`;
           lQ.setAttribute("x", mx(qx) + 18);
           lQ.setAttribute("y", my(qy) - 16);
           lQ.style.opacity = dotQ.style.opacity;
 
-          const showTri = seg(u, 0.30, 0.38) * (1 - seg(u, 0.68, 0.76));
+          const showTri = at(sIdx, sU, 1, 0.35, 0.68) * (1 - at(sIdx, sU, 2, 0.72, 0.92));
           triH.setAttribute("x1", mx(x0)); triH.setAttribute("y1", my(y0));
           triH.setAttribute("x2", mx(qx)); triH.setAttribute("y2", my(y0));
           triV.setAttribute("x1", mx(qx)); triV.setAttribute("y1", my(y0));
@@ -507,7 +518,7 @@
           triH.style.opacity = `${showTri}`;
           triV.style.opacity = `${showTri}`;
 
-          fade(lSlope, seg(u, 0.72, 0.88), 8);
+          fade(lSlope, at(sIdx, sU, 6, 0.08, 0.55), 8);
         },
       };
     }
@@ -529,20 +540,21 @@
       const dLbl = txt("Δ = b² − 4ac = 0", cx + 230, 108, { fill: T.yellow, "font-size": 22 }, stage);
 
       return {
-        update(u) {
-          fade(axes, seg(u, 0, 0.10));
-          drawStroke(curve, seg(u, 0.04, 0.26));
-          const slide = easeInOut(seg(u, 0.26, 0.66));
+        update(u, sIdx = 0, sU = u) {
+          fade(axes, at(sIdx, sU, 0, 0.04, 0.45));
+          drawStroke(curve, at(sIdx, sU, 0, 0.16, 0.78));
+          // Step 1: Slide parabola smoothly down until vertex kisses x-axis!
+          const slide = easeInOut(at(sIdx, sU, 1, 0.08, 0.82));
           const offsetY = lerp(-62, 0, slide);
           curve.setAttribute("transform", `translate(0 ${offsetY.toFixed(2)})`);
           vDot.setAttribute("cy", cy + offsetY);
-          vDot.style.opacity = `${easeOut(seg(u, 0.20, 0.30))}`;
-          fade(axisSym, seg(u, 0.32, 0.46));
-          const pulse = seg(u, 0.66, 0.90);
+          vDot.style.opacity = `${at(sIdx, sU, 0, 0.60, 0.88)}`;
+          fade(axisSym, at(sIdx, sU, 2, 0.12, 0.55));
+          const pulse = at(sIdx, sU, 6, 0.06, 0.70);
           ring.setAttribute("r", `${10 + easeOut(pulse) * 28}`);
           ring.style.opacity = `${pulse > 0 ? (1 - pulse) * 0.9 : 0}`;
-          fade(vLbl, seg(u, 0.64, 0.80), 8);
-          fade(dLbl, seg(u, 0.42, 0.58), 8);
+          fade(vLbl, at(sIdx, sU, 6, 0.08, 0.55), 8);
+          fade(dLbl, at(sIdx, sU, 3, 0.10, 0.55), 8);
         },
       };
     }
@@ -586,28 +598,53 @@
       txt(`i${supStr(r1)} + i${supStr(r2)} = ${q.answer_display || ""}`, 775, 242, { fill: T.green, "font-size": 21, "font-weight": 700 }, info);
 
       return {
-        update(u) {
-          fade(axes, seg(u, 0, 0.10));
-          drawStroke(unit, seg(u, 0.04, 0.22));
-          labels.forEach(({ dt, lb }, i) => {
-            pop(dt, Number(dt.getAttribute("cx")), Number(dt.getAttribute("cy")), seg(u, 0.12 + i * 0.04, 0.22 + i * 0.04));
-            fade(lb, seg(u, 0.14 + i * 0.04, 0.24 + i * 0.04));
-          });
-          drawStroke(rotArc, seg(u, 0.20, 0.34));
-          const ang = easeInOut(seg(u, 0.24, 0.62)) * (Math.PI / 2) * (r1 + 4);
-          vec.setAttribute("x2", cx + r * Math.cos(ang));
-          vec.setAttribute("y2", cy - r * Math.sin(ang));
-          tip.setAttribute("cx", cx + r * Math.cos(ang));
-          tip.setAttribute("cy", cy - r * Math.sin(ang));
-          const showSpin = easeOut(seg(u, 0.20, 0.28)) * (1 - seg(u, 0.64, 0.72));
+        update(u, sIdx = 0, sU = u) {
+          // Step 0: Axes, unit circle, and '1' anchor appear as we frame the question
+          fade(axes, at(sIdx, sU, 0, 0.04, 0.45));
+          drawStroke(unit, at(sIdx, sU, 0, 0.16, 0.72));
+          pop(labels[0].dt, cx + r, cy, at(sIdx, sU, 0, 0.58, 0.80));
+          fade(labels[0].lb, at(sIdx, sU, 0, 0.64, 0.86));
+
+          // Step 1: Show ONE 90° counter-clockwise rotation (1 → i) with yellow arc
+          drawStroke(rotArc, at(sIdx, sU, 1, 0.18, 0.78));
+          pop(labels[1].dt, cx, cy - r, at(sIdx, sU, 1, 0.62, 0.84));
+          fade(labels[1].lb, at(sIdx, sU, 1, 0.68, 0.90));
+
+          // Step 2: "Watch the arrow loop around the unit circle: i → −1 → −i → 1"
+          // Lights up each landmark right as the arrow hits it, synced to the voice!
+          pop(labels[2].dt, cx - r, cy, at(sIdx, sU, 2, 0.36, 0.50));
+          fade(labels[2].lb, at(sIdx, sU, 2, 0.40, 0.54));
+          pop(labels[3].dt, cx, cy + r, at(sIdx, sU, 2, 0.58, 0.72));
+          fade(labels[3].lb, at(sIdx, sU, 2, 0.62, 0.76));
+
+          let ang = 0;
+          if (sIdx === 1) {
+            ang = easeInOut(seg(sU, 0.18, 0.78)) * (Math.PI / 2);
+          } else if (sIdx === 2) {
+            // Smooth full 360° loop spanning the entire Step 2 sentence!
+            ang = easeInOut(seg(sU, 0.06, 0.88)) * (Math.PI * 2);
+          } else if (sIdx === 3) {
+            // Gentle slow full loop demonstration while explaining mod 4
+            ang = Math.PI * 2 + easeInOut(seg(sU, 0.15, 0.85)) * (Math.PI * 2);
+          } else if (sIdx >= 4) {
+            // Lock onto remainder r1 right as we compute base mod 4!
+            ang = easeInOut(at(sIdx, sU, 4, 0.10, 0.75)) * (Math.PI / 2) * r1;
+          }
+          const vx = cx + r * Math.cos(ang), vy = cy - r * Math.sin(ang);
+          vec.setAttribute("x2", vx); vec.setAttribute("y2", vy);
+          tip.setAttribute("cx", vx); tip.setAttribute("cy", vy);
+          const showSpin = at(sIdx, sU, 1, 0.05, 0.20) * (1 - at(sIdx, sU, 5, 0.02, 0.16));
           vec.style.opacity = `${showSpin}`;
           tip.style.opacity = `${showSpin}`;
 
-          drawStroke(vec1, seg(u, 0.62, 0.74));
-          drawStroke(vec2, seg(u, 0.68, 0.80));
-          drawStroke(sumLine, seg(u, 0.74, 0.88));
-          pop(sumDot, sx2, sy2, seg(u, 0.82, 0.92));
-          fade(info, seg(u, 0.42, 0.58), 10);
+          // Step 3: Explain mod 4 + reveal cycle card
+          fade(info, at(sIdx, sU, 3, 0.12, 0.55), 10);
+
+          // Step 5: Tip-to-tail vector addition (vec1 → vec2 → green resultant)
+          drawStroke(vec1, at(sIdx, sU, 5, 0.06, 0.34));
+          drawStroke(vec2, at(sIdx, sU, 5, 0.30, 0.62));
+          drawStroke(sumLine, at(sIdx, sU, 5, 0.56, 0.86));
+          pop(sumDot, sx2, sy2, at(sIdx, sU, 5, 0.76, 0.94));
         },
       };
     }
@@ -744,15 +781,19 @@
       txt(`Sum ≥ ${ms}:  ${vis.cond} tiles`, 742, 184, { fill: T.teal, "font-size": 22, "font-weight": 700 }, card);
       txt(`With a 6:  ${vis.both} gold`, 742, 222, { fill: T.yellow, "font-size": 22, "font-weight": 700 }, card);
       return {
-        update(u) {
+        update(u, sIdx = 0, sU = u) {
           tiles.forEach(({ node, lb, ok, six, idx }) => {
-            const appear = easeOut(seg(u, 0.02 + idx * 0.008, 0.14 + idx * 0.008));
-            const shrink = easeInOut(seg(u, 0.36, 0.60));
-            const op = ok ? (six ? 1 : lerp(0.95, 0.78, shrink)) : lerp(0.85, 0.14, shrink);
+            // Step 0: Draw full 6×6 grid; Step 2: Fade out excluded tiles right as "Watch the grey tiles fade away" is spoken!
+            const appear = easeOut(at(sIdx, sU, 0, 0.04 + idx * 0.015, 0.24 + idx * 0.015));
+            const shrink = easeInOut(at(sIdx, sU, 2, 0.08, 0.78));
+            const dimNonSix = easeInOut(at(sIdx, sU, 4, 0.10, 0.65));
+            const op = ok
+              ? (six ? 1 : lerp(0.95, 0.42, dimNonSix))
+              : lerp(0.85, 0.12, shrink);
             node.style.opacity = `${appear * op}`;
             lb.style.opacity = `${appear * op}`;
           });
-          fade(card, seg(u, 0.56, 0.74), 10);
+          fade(card, at(sIdx, sU, 2, 0.35, 0.75), 10);
         },
       };
     }
@@ -1134,7 +1175,16 @@
     const progress = totalTime > 0 ? clamp(curTime / totalTime) : 1;
     const steps = (activeQ.steps && activeQ.steps.length) ? activeQ.steps : [{ eq: activeQ.answer_display || "", say: "" }];
     const idx = Math.min(steps.length - 1, Math.floor(progress * steps.length));
-    const stepLocal = clamp(progress * steps.length - idx);
+
+    // Sync local step animation progress directly to real Neural TTS playback!
+    let stepLocal = clamp(progress * steps.length - idx);
+    if (prefs.voiceEnabled && playing && idx === activeStep) {
+      if (!audioEl.paused && audioEl.duration > 0 && isFinite(audioEl.duration)) {
+        stepLocal = clamp(audioEl.currentTime / audioEl.duration);
+      } else if (waitingForAudioEnd && audioEl.ended) {
+        stepLocal = 1;
+      }
+    }
     scene.update(progress, idx, stepLocal);
 
     const T = THEMES[prefs.videoBg === "white" ? "white" : "black"];

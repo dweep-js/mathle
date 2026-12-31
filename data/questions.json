@@ -598,6 +598,54 @@
     "verified": true
   },
   {
+    "id": "circ-82ae7073",
+    "date": null,
+    "created_date": "2026-12-31",
+    "topic_key": "circle",
+    "topics": [
+      "Circles",
+      "Coordinate Geometry",
+      "Algebra"
+    ],
+    "chapter": "Circles",
+    "difficulty": "Core",
+    "source": "Free ISC Generator API",
+    "title": "Radius From General Form",
+    "question": "Find the radius of the circle:  x² + y² − 6x + 4y − 23 = 0",
+    "answer_display": "6",
+    "accepted": [
+      "6"
+    ],
+    "answer_type": "real",
+    "answer_numeric": 6.0,
+    "answer_complex": null,
+    "steps": [
+      {
+        "eq": "x² + y² − 6x + 4y − 23 = 0",
+        "say": "Let's turn this expanded equation back into a clean geometric circle by completing the square."
+      },
+      {
+        "eq": "Center = (3, -2)",
+        "say": "Half the x and y coefficients and flip their signs: the center moves straight to 3, -2."
+      },
+      {
+        "eq": "(x − 3)² + (y + 2)² = 9 + 4 − (-23)",
+        "say": "Adding 9 and 4 to both sides balances the squares."
+      },
+      {
+        "eq": "r² = 36   ⇒   r = 6",
+        "say": "That simplifies to r squared equals 36, so the radius is exactly 6."
+      }
+    ],
+    "visual": {
+      "type": "circle",
+      "h": 3,
+      "k": -2,
+      "r": 6
+    },
+    "verified": true
+  },
+  {
     "id": "bin-c1b77607",
     "date": null,
     "created_date": "2026-12-31",

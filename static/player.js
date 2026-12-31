@@ -7,7 +7,8 @@
 (function () {
   const VW = 960;
   const VH = 380;
-  const STEP_SEC = 8.5;
+  const STEP_SEC = 10.5;
+  const MIN_VIDEO_SEC = 66; // always comfortably over 1 minute, focused & concise
 
   const THEMES = {
     black: {
@@ -1202,7 +1203,7 @@
       activeQ = q;
       activeStep = -1;
       const steps = (q.steps && q.steps.length) ? q.steps : [{ eq: answerDisplay || "", say: "" }];
-      totalTime = Math.max(12, steps.length * STEP_SEC);
+      totalTime = Math.max(MIN_VIDEO_SEC, steps.length * STEP_SEC);
       curTime = 0;
       dom.title.textContent = q.title || "Visual Walkthrough";
       dom.statusTag.textContent = `${q.chapter || "Mathle"} · Guided Proof`;

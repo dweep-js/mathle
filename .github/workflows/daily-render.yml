@@ -1,0 +1,56 @@
+name: Daily Manim + Neural TTS Render
+
+# Runs automatically once a day (free on GitHub Actions!) to generate the day's
+# real Manim + edge-tts .mp4 solving video and commit it to videos/ so Vercel
+# can stream it instantly with zero serverless timeouts.
+on:
+  schedule:
+    - cron: "30 0 * * *" # 06:00 AM IST daily
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install system deps (ffmpeg, cairo, pango, fonts)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libcairo2-dev libpango1.0-dev pkg-config fonts-dejavu-core
+
+      - name: Install Manim and edge-tts
+        run: pip install manim edge-tts
+
+      - name: Generate today's question and render Manim + TTS video
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: |
+          python - <<'PY'
+          import shutil
+          from pathlib import Path
+          import question_gen, video_gen
+
+          q = question_gen.get_daily_question()
+          mp4, _ = video_gen.render_question_video(q, quality="l", force=True)
+          out_dir = Path("videos")
+          out_dir.mkdir(exist_ok=True)
+          shutil.copy2(mp4, out_dir / f"{q['id']}.mp4")
+          print("Saved", out_dir / f"{q['id']}.mp4")
+          PY
+
+      - name: Commit rendered video
+        run: |
+          git config user.name "daily-proof-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add videos/
+          git diff --cached --quiet || git commit -m "chore: render daily Manim video"
+          git push

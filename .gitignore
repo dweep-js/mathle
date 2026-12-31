@@ -1,0 +1,19 @@
+# Secrets & local config (NEVER commit!)
+.env
+.env.*
+!.env.example
+.config.json
+
+# Python / Manim caches & venv
+.venv/
+__pycache__/
+*.pyc
+cache/
+
+# Rust / Tauri build artifacts
+src-tauri/target/
+src-tauri/gen/
+
+# OS / editor noise
+.DS_Store
+*.log

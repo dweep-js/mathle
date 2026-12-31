@@ -1,0 +1,37 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Daily Proof",
+  "version": "0.1.0",
+  "identifier": "com.dweep.dailyproof",
+  "build": {
+    "frontendDist": "../static"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "title": "Daily Proof — Visual Math",
+        "width": 1100,
+        "height": 840,
+        "minWidth": 720,
+        "minHeight": 600,
+        "backgroundColor": "#191724",
+        "center": true
+      }
+    ],
+    "security": {
+      "csp": null,
+      "assetProtocol": {
+        "enable": true,
+        "scope": ["../cache/videos/**", "$APPDATA/videos/**", "/home/subhadeep/Projects/daily-3b1b/cache/videos/**"]
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "icons/icon.png"
+    ]
+  }
+}

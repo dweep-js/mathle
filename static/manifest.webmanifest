@@ -1,0 +1,25 @@
+{
+  "name": "Daily Proof — Visual Math",
+  "short_name": "Daily Proof",
+  "description": "One verified visual math question a day with Manim animations, natural TTS, and Rosé Pine aesthetic.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#191724",
+  "theme_color": "#191724",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

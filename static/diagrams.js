@@ -1,0 +1,296 @@
+(function () {
+  const BLUE = "#9CCFD8";   /* Rosé Pine Foam */
+  const YELLOW = "#F6C177"; /* Rosé Pine Gold */
+  const TEAL = "#C4A7E7";   /* Rosé Pine Iris */
+  const GREEN = "#56C271";  /* Solved emerald */
+  const CORAL = "#EB6F92";  /* Rosé Pine Love */
+  const MUTED = "#908CAA";  /* Rosé Pine Subtle */
+  const GRID = "rgba(235,188,186,0.14)";
+
+  function wrap(inner, viewW = 420, viewH = 210) {
+    return `<svg viewBox="0 0 ${viewW} ${viewH}" class="q-diagram-svg" aria-hidden="true">
+      <rect width="${viewW}" height="${viewH}" rx="10" fill="#14121f"/>
+      ${inner}
+    </svg>`;
+  }
+
+  window.renderQuestionDiagram = function (vis) {
+    if (!vis || !vis.type) return "";
+    const t = vis.type;
+
+    if (t === "limit_sinc") {
+      const a = vis.a || 3, b = vis.b || 2;
+      const ratio = a / b;
+      const cx = 210, cy = 148, sx = 54, sy = 76 / Math.max(1, ratio * 0.65);
+      let d = "";
+      for (let i = -100; i <= 100; i++) {
+        const x = (i / 100) * 3.4;
+        const y = Math.abs(x) < 1e-3 ? ratio : Math.sin(a * x) / (b * x);
+        const px = (cx + x * sx).toFixed(1);
+        const py = (cy - y * sy).toFixed(1);
+        d += (i === -100 ? "M" : "L") + px + "," + py;
+      }
+      const hy = (cy - ratio * sy).toFixed(1);
+      return wrap(`
+        <line x1="28" y1="${cy}" x2="392" y2="${cy}" stroke="${MUTED}" stroke-width="1.3"/>
+        <line x1="${cx}" y1="18" x2="${cx}" y2="192" stroke="${MUTED}" stroke-width="1.3"/>
+        <line x1="150" y1="${hy}" x2="270" y2="${hy}" stroke="${YELLOW}" stroke-dasharray="5 4" stroke-opacity="0.5"/>
+        <path d="${d}" fill="none" stroke="${BLUE}" stroke-width="2.8" stroke-linecap="round"/>
+        <circle cx="${cx}" cy="${hy}" r="6" fill="#14121f" stroke="${YELLOW}" stroke-width="2.6"/>
+        <text x="${cx + 12}" y="${Number(hy) - 6}" fill="${YELLOW}" font-size="14" font-family="STIX Two Text, Georgia, serif" font-style="italic">y = ?</text>
+        <text x="386" y="${cy + 16}" fill="${MUTED}" font-size="12" text-anchor="end">x</text>
+      `);
+    }
+
+    if (t === "derivative") {
+      const a = vis.a || 1, b = vis.b || 0, c = vis.c || 0, x0 = vis.x0 || 1;
+      const fn = (x) => a * x * x + b * x + c;
+      const y0 = fn(x0);
+      const slope = 2 * a * x0 + b;
+      const cx = 210, cy = 148, sx = 34;
+      const ys = [];
+      for (let i = -3; i <= 3; i += 0.5) ys.push(fn(x0 + i));
+      const yMin = Math.min(...ys), yMax = Math.max(...ys);
+      const sy = 115 / Math.max(4, yMax - yMin);
+      const mapX = (x) => cx + (x - x0) * sx;
+      const mapY = (y) => cy - (y - yMin) * sy;
+      let d = "";
+      for (let i = -50; i <= 50; i++) {
+        const x = x0 + (i / 50) * 3.0;
+        d += (i === -50 ? "M" : "L") + mapX(x).toFixed(1) + "," + mapY(fn(x)).toFixed(1);
+      }
+      const tx1 = mapX(x0 - 1.5), ty1 = mapY(y0 - slope * 1.5);
+      const tx2 = mapX(x0 + 1.5), ty2 = mapY(y0 + slope * 1.5);
+      return wrap(`
+        <path d="${d}" fill="none" stroke="${BLUE}" stroke-width="2.8"/>
+        <line x1="${tx1.toFixed(1)}" y1="${ty1.toFixed(1)}" x2="${tx2.toFixed(1)}" y2="${ty2.toFixed(1)}" stroke="${YELLOW}" stroke-width="2.2" stroke-dasharray="6 4"/>
+        <circle cx="${mapX(x0).toFixed(1)}" cy="${mapY(y0).toFixed(1)}" r="5.5" fill="${CORAL}"/>
+        <text x="${mapX(x0) + 10}" y="${mapY(y0) + 18}" fill="${YELLOW}" font-size="13" font-family="STIX Two Text, Georgia, serif">x = ${x0}, slope = ?</text>
+      `);
+    }
+
+    if (t === "quadratic") {
+      const m = vis.m || 3;
+      const cx = 210, cy = 152;
+      let d = "";
+      for (let i = -40; i <= 40; i++) {
+        const dx = (i / 40) * 2.7;
+        const px = cx + dx * 48;
+        const py = cy - dx * dx * 16;
+        d += (i === -40 ? "M" : "L") + px.toFixed(1) + "," + py.toFixed(1);
+      }
+      return wrap(`
+        <line x1="40" y1="${cy}" x2="380" y2="${cy}" stroke="${MUTED}" stroke-width="1.4"/>
+        <line x1="${cx}" y1="22" x2="${cx}" y2="188" stroke="${YELLOW}" stroke-dasharray="5 4" stroke-opacity="0.5"/>
+        <path d="${d}" fill="none" stroke="${BLUE}" stroke-width="2.9"/>
+        <circle cx="${cx}" cy="${cy}" r="6" fill="${GREEN}"/>
+        <text x="${cx}" y="${cy + 20}" fill="${GREEN}" font-size="13" text-anchor="middle" font-family="STIX Two Text, Georgia, serif">Vertex (${m}, 0) · k = ?</text>
+      `);
+    }
+
+    if (t === "complex") {
+      const cx = 210, cy = 108, r = 68;
+      return wrap(`
+        <line x1="90" y1="${cy}" x2="330" y2="${cy}" stroke="${MUTED}" stroke-width="1.3"/>
+        <line x1="${cx}" y1="20" x2="${cx}" y2="195" stroke="${MUTED}" stroke-width="1.3"/>
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${BLUE}" stroke-width="2.2" stroke-opacity="0.7"/>
+        <circle cx="${cx + r}" cy="${cy}" r="4.5" fill="#fff"/>
+        <circle cx="${cx}" cy="${cy - r}" r="4.5" fill="${BLUE}"/>
+        <circle cx="${cx - r}" cy="${cy}" r="4.5" fill="${CORAL}"/>
+        <circle cx="${cx}" cy="${cy + r}" r="4.5" fill="${TEAL}"/>
+        <path d="M ${cx + 42} ${cy} A 42 42 0 0 0 ${cx} ${cy - 42}" fill="none" stroke="${YELLOW}" stroke-width="2"/>
+        <text x="${cx + r + 10}" y="${cy + 4}" fill="#fff" font-size="12">1</text>
+        <text x="${cx + 8}" y="${cy - r - 8}" fill="${BLUE}" font-size="13" font-style="italic">i</text>
+        <text x="${cx - r - 22}" y="${cy + 4}" fill="${CORAL}" font-size="12">−1</text>
+        <text x="${cx + 8}" y="${cy + r + 14}" fill="${TEAL}" font-size="13" font-style="italic">−i</text>
+        <text x="${cx + 28}" y="${cy - 30}" fill="${YELLOW}" font-size="11">× i = 90°</text>
+      `);
+    }
+
+    if (t === "parabola") {
+      const a = vis.a || 3;
+      const vx = 135, cy = 105, scale = 18;
+      let d = "";
+      for (let i = -40; i <= 40; i++) {
+        const y = (i / 40) * 4.7;
+        const x = (y * y) / 4.0;
+        d += (i === -40 ? "M" : "L") + (vx + x * scale).toFixed(1) + "," + (cy - y * scale).toFixed(1);
+      }
+      const dx = vx - a * scale * 0.65;
+      const fx = vx + a * scale * 0.65;
+      const px = vx + 3.2 * scale, py = cy - Math.sqrt(4 * 3.2) * scale;
+      return wrap(`
+        <line x1="40" y1="${cy}" x2="380" y2="${cy}" stroke="${MUTED}" stroke-width="1.2"/>
+        <line x1="${dx.toFixed(1)}" y1="20" x2="${dx.toFixed(1)}" y2="190" stroke="${CORAL}" stroke-width="2" stroke-dasharray="6 4"/>
+        <path d="${d}" fill="none" stroke="${BLUE}" stroke-width="2.9"/>
+        <line x1="${dx.toFixed(1)}" y1="${py.toFixed(1)}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" stroke="${CORAL}" stroke-width="2.2"/>
+        <line x1="${fx.toFixed(1)}" y1="${cy}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" stroke="${TEAL}" stroke-width="2.2"/>
+        <circle cx="${fx.toFixed(1)}" cy="${cy}" r="5.5" fill="${YELLOW}"/>
+        <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5" fill="#fff"/>
+        <text x="${dx.toFixed(1)}" y="18" fill="${CORAL}" font-size="11" text-anchor="middle">x = −${a}</text>
+        <text x="${fx.toFixed(1)}" y="${cy + 18}" fill="${YELLOW}" font-size="12" text-anchor="middle">F(${a},0)</text>
+        <text x="${px + 8}" y="${py - 4}" fill="#fff" font-size="12">P(x, y)</text>
+        <text x="${(dx + px) / 2}" y="${py - 7}" fill="${CORAL}" font-size="11" text-anchor="middle">PM = PF</text>
+      `);
+    }
+
+    if (t === "line_dist") {
+      return wrap(`
+        <line x1="55" y1="168" x2="345" y2="62" stroke="${BLUE}" stroke-width="3"/>
+        <line x1="210" y1="45" x2="232" y2="103" stroke="${YELLOW}" stroke-width="2.6" stroke-dasharray="5 4"/>
+        <rect x="220" y="90" width="10" height="10" fill="none" stroke="${YELLOW}" stroke-width="1.4" transform="rotate(-20 225 95)"/>
+        <circle cx="210" cy="45" r="6" fill="${CORAL}"/>
+        <circle cx="232" cy="103" r="4.5" fill="${TEAL}"/>
+        <text x="222" y="42" fill="${CORAL}" font-size="13">P(${vis.x1}, ${vis.y1})</text>
+        <text x="234" y="79" fill="${YELLOW}" font-size="14" font-weight="bold">d = ?</text>
+        <text x="285" y="102" fill="${BLUE}" font-size="12">${vis.a}x ${vis.b >= 0 ? "+" : "−"} ${Math.abs(vis.b)}y ${vis.c >= 0 ? "+" : "−"} ${Math.abs(vis.c)} = 0</text>
+      `);
+    }
+
+    if (t === "infinite_gp") {
+      const r = vis.r || 0.5;
+      const palette = [BLUE, TEAL, YELLOW, CORAL, "#A78BFA", GREEN];
+      let x = 135, y = 22, w = 150, h = 150, rects = "";
+      for (let i = 0; i < 6; i++) {
+        const col = palette[i % palette.length];
+        if (i % 2 === 0) {
+          const wi = w * r;
+          rects += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${wi.toFixed(1)}" height="${h.toFixed(1)}" fill="${col}" fill-opacity="0.72" stroke="#060b14" stroke-width="1.6"/>`;
+          x += wi; w -= wi;
+        } else {
+          const hi = h * r;
+          rects += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${hi.toFixed(1)}" fill="${col}" fill-opacity="0.72" stroke="#060b14" stroke-width="1.6"/>`;
+          y += hi; h -= hi;
+        }
+      }
+      return wrap(`
+        <rect x="135" y="22" width="150" height="150" fill="none" stroke="${MUTED}" stroke-width="1.5"/>
+        ${rects}
+        <text x="210" y="195" fill="${YELLOW}" font-size="13" text-anchor="middle" font-family="STIX Two Text, Georgia, serif">a = ${vis.a},  r = ${r.toFixed(2)}  →  S∞ = ?</text>
+      `);
+    }
+
+    if (t === "odd_squares") {
+      const n = Math.min(vis.n || 5, 6);
+      const cell = 148 / n;
+      const ox = 210 - 74, oy = 172;
+      const cols = [YELLOW, CORAL, TEAL, BLUE, "#A78BFA", GREEN];
+      let sqs = "";
+      for (let k = 1; k <= n; k++) {
+        for (let i = 0; i < k; i++) {
+          for (let j = 0; j < k; j++) {
+            if (Math.max(i, j) !== k - 1) continue;
+            sqs += `<rect x="${(ox + i * cell + 1).toFixed(1)}" y="${(oy - (j + 1) * cell + 1).toFixed(1)}" width="${(cell - 2).toFixed(1)}" height="${(cell - 2).toFixed(1)}" rx="3" fill="${cols[(k - 1) % cols.length]}" fill-opacity="0.78"/>`;
+          }
+        }
+      }
+      return wrap(`${sqs}<text x="210" y="196" fill="${YELLOW}" font-size="13" text-anchor="middle">1 + 3 + 5 + … (${vis.real_n} odd terms)</text>`);
+    }
+
+    if (t === "circle") {
+      const cx = 210, cy = 104, r = 64;
+      return wrap(`
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="rgba(88,196,221,0.12)" stroke="${BLUE}" stroke-width="2.8"/>
+        <line x1="${cx}" y1="${cy}" x2="${cx + r}" y2="${cy}" stroke="${YELLOW}" stroke-width="2.4" stroke-dasharray="5 3"/>
+        <circle cx="${cx}" cy="${cy}" r="5" fill="${YELLOW}"/>
+        <circle cx="${cx + r}" cy="${cy}" r="4.5" fill="${TEAL}"/>
+        <text x="${cx}" y="${cy + 20}" fill="${YELLOW}" font-size="12" text-anchor="middle">(${vis.h}, ${vis.k})</text>
+        <text x="${cx + r / 2}" y="${cy - 8}" fill="${YELLOW}" font-size="13" text-anchor="middle">r = ?</text>
+      `);
+    }
+
+    if (t === "trig_double") {
+      return wrap(`
+        <polygon points="105,165 295,165 295,62" fill="rgba(156,207,216,0.14)" stroke="${BLUE}" stroke-width="2.6"/>
+        <rect x="281" y="151" width="14" height="14" fill="none" stroke="${YELLOW}" stroke-width="1.6"/>
+        <path d="M 145 165 A 40 40 0 0 0 139 147" fill="none" stroke="${YELLOW}" stroke-width="2.2"/>
+        <text x="155" y="156" fill="${YELLOW}" font-size="14" font-style="italic">θ</text>
+        <text x="308" y="118" fill="${CORAL}" font-size="13">${vis.a}</text>
+        <text x="200" y="185" fill="${TEAL}" font-size="13" text-anchor="middle">${vis.b} (?)</text>
+        <text x="190" y="103" fill="#e0def4" font-size="13" text-anchor="end">${vis.c}</text>
+        <text x="210" y="34" fill="${YELLOW}" font-size="13" text-anchor="middle">sin(2θ) = 2 sin(θ) cos(θ) = ?</text>
+      `);
+    }
+
+    if (t === "binomial") {
+      const rows = [
+        [1], [1, 1], [1, 2, 1], [1, 3, 3, 1], [1, 4, 6, 4, 1],
+      ];
+      let cells = "";
+      for (let i = 0; i <= Math.min(4, vis.n || 4); i++) {
+        const y = 38 + i * 32;
+        const row = rows[i];
+        const startX = 210 - ((row.length - 1) * 44) / 2;
+        row.forEach((val, j) => {
+          const active = i === vis.n && j === vis.r;
+          const x = startX + j * 44;
+          cells += `<circle cx="${x}" cy="${y}" r="14" fill="${active ? CORAL : "#26233a"}" stroke="${active ? YELLOW : BLUE}" stroke-width="${active ? 2.4 : 1.2}"/>`;
+          cells += `<text x="${x}" y="${y + 4}" fill="${active ? "#191724" : "#e0def4"}" font-size="12" font-weight="${active ? 700 : 400}" text-anchor="middle">${val}</text>`;
+        });
+      }
+      return wrap(`${cells}<text x="210" y="196" fill="${YELLOW}" font-size="12" text-anchor="middle">(${vis.a}x + ${vis.b})^${vis.n}  →  pick C(${vis.n},${vis.r})</text>`);
+    }
+
+    if (t === "cond_prob") {
+      const ms = vis.min_sum || 9;
+      let tiles = "";
+      const cs = 25, ox = 135, oy = 24;
+      for (let r = 1; r <= 6; r++) {
+        for (let c = 1; c <= 6; c++) {
+          const ok = r + c >= ms;
+          const six = r === 6 || c === 6;
+          const fill = ok ? (six ? YELLOW : TEAL) : "#26233a";
+          tiles += `<rect x="${ox + (c - 1) * cs}" y="${oy + (r - 1) * cs}" width="22" height="22" rx="4" fill="${fill}" fill-opacity="${ok ? 0.85 : 0.45}"/>`;
+        }
+      }
+      return wrap(`${tiles}<text x="210" y="194" fill="${YELLOW}" font-size="12" text-anchor="middle">Sum ≥ ${ms} (${vis.cond} tiles) · Gold has a 6</text>`);
+    }
+
+    if (t === "venn_overlap") {
+      return wrap(`
+        <circle cx="172" cy="106" r="58" fill="rgba(156,207,216,0.22)" stroke="${BLUE}" stroke-width="2.4"/>
+        <circle cx="248" cy="106" r="58" fill="rgba(196,167,231,0.22)" stroke="${TEAL}" stroke-width="2.4"/>
+        <text x="142" y="109" fill="#e0def4" font-size="13" text-anchor="middle">P: ${vis.p}</text>
+        <text x="278" y="109" fill="#e0def4" font-size="13" text-anchor="middle">CS: ${vis.c}</text>
+        <text x="210" y="110" fill="${YELLOW}" font-size="16" font-weight="700" text-anchor="middle">?</text>
+        <text x="210" y="192" fill="${MUTED}" font-size="12" text-anchor="middle">Total ${vis.total} · Neither ${vis.neither}</text>
+      `);
+    }
+
+    if (t === "vieta_roots") {
+      return wrap(`
+        <line x1="50" y1="138" x2="370" y2="138" stroke="${MUTED}" stroke-width="1.3"/>
+        <path d="M 90 36 Q 210 218 330 36" fill="none" stroke="${BLUE}" stroke-width="2.8"/>
+        <circle cx="145" cy="138" r="5.5" fill="${YELLOW}"/>
+        <circle cx="275" cy="138" r="5.5" fill="${YELLOW}"/>
+        <text x="145" y="160" fill="${YELLOW}" font-size="14" font-style="italic" text-anchor="middle">α</text>
+        <text x="275" y="160" fill="${YELLOW}" font-size="14" font-style="italic" text-anchor="middle">β</text>
+        <text x="210" y="42" fill="${CORAL}" font-size="13" text-anchor="middle">α + β = ${vis.s},  αβ = ${vis.p}  →  α² + β² = ?</text>
+      `);
+    }
+
+    if (t === "lattice") {
+      const cols = vis.cols || 4, rows = vis.rows || 2;
+      const gw = Math.min(280, cols * 62), gh = Math.min(130, rows * 44);
+      const ox = (420 - gw) / 2, oy = 165;
+      const dx = gw / cols, dy = gh / rows;
+      let lines = "";
+      for (let i = 0; i <= cols; i++) {
+        lines += `<line x1="${(ox + i * dx).toFixed(1)}" y1="${oy}" x2="${(ox + i * dx).toFixed(1)}" y2="${(oy - gh).toFixed(1)}" stroke="${BLUE}" stroke-opacity="0.55" stroke-width="2"/>`;
+      }
+      for (let j = 0; j <= rows; j++) {
+        lines += `<line x1="${ox}" y1="${(oy - j * dy).toFixed(1)}" x2="${(ox + gw).toFixed(1)}" y2="${(oy - j * dy).toFixed(1)}" stroke="${BLUE}" stroke-opacity="0.55" stroke-width="2"/>`;
+      }
+      return wrap(`
+        ${lines}
+        <circle cx="${ox}" cy="${oy}" r="6.5" fill="${TEAL}"/>
+        <circle cx="${ox + gw}" cy="${oy - gh}" r="7" fill="${YELLOW}"/>
+        <text x="${ox}" y="${oy + 20}" fill="${TEAL}" font-size="12" text-anchor="middle">Start (0,0)</text>
+        <text x="${ox + gw}" y="${oy - gh - 12}" fill="${YELLOW}" font-size="12" text-anchor="middle">Goal (${cols},${rows})</text>
+        <text x="210" y="196" fill="${MUTED}" font-size="12" text-anchor="middle">Move only → Right or ↑ Up</text>
+      `);
+    }
+
+    return "";
+  };
+})();

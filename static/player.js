@@ -486,14 +486,16 @@
       const lSlope = txt(`slope = ${slope}`, mx(x0) + 122, my(y0) + 34, { fill: T.yellow, "font-size": 24, "font-weight": 700 }, stage);
 
       return {
-        update(u, sIdx = 0, sU = u) {
+        update(u, sIdx = 0, sU = u, expVal = null) {
           fade(axes, at(sIdx, sU, 0, 0.04, 0.40));
           drawStroke(curve, at(sIdx, sU, 0, 0.16, 0.74));
           pop(dotP, mx(x0), my(y0), at(sIdx, sU, 0, 0.56, 0.82));
           fade(lP, at(sIdx, sU, 0, 0.64, 0.88));
 
-          // Step 1 shows secant line + Q; Step 2 slides Q → P as "secant rotates into tangent" is spoken!
-          const h = sIdx < 2 ? 1.65 : lerp(1.65, 0.001, easeInOut(at(sIdx, sU, 2, 0.06, 0.86)));
+          // Step 1 shows secant line + Q; Step 2 slides Q → P; Explore slider lets user drag h directly!
+          const h = expVal !== null
+            ? Math.max(0.002, Number(expVal))
+            : (sIdx < 2 ? 1.65 : lerp(1.65, 0.002, easeInOut(at(sIdx, sU, 2, 0.06, 0.86))));
           const qx = x0 + h, qy = fn(qx);
           const mCur = (qy - y0) / h;
           const x1 = x0 - 1.9, x2 = x0 + 1.9;
@@ -501,16 +503,16 @@
           secLine.setAttribute("y1", my(y0 + mCur * (x1 - x0)));
           secLine.setAttribute("x2", mx(x2));
           secLine.setAttribute("y2", my(y0 + mCur * (x2 - x0)));
-          secLine.style.opacity = `${at(sIdx, sU, 1, 0.22, 0.60)}`;
+          secLine.style.opacity = `${expVal !== null ? 1 : at(sIdx, sU, 1, 0.22, 0.60)}`;
 
           dotQ.setAttribute("cx", mx(qx));
           dotQ.setAttribute("cy", my(qy));
-          dotQ.style.opacity = `${at(sIdx, sU, 1, 0.16, 0.50) * (1 - at(sIdx, sU, 2, 0.80, 0.96))}`;
+          dotQ.style.opacity = `${expVal !== null ? 1 : at(sIdx, sU, 1, 0.16, 0.50) * (1 - at(sIdx, sU, 2, 0.80, 0.96))}`;
           lQ.setAttribute("x", mx(qx) + 18);
           lQ.setAttribute("y", my(qy) - 16);
           lQ.style.opacity = dotQ.style.opacity;
 
-          const showTri = at(sIdx, sU, 1, 0.35, 0.68) * (1 - at(sIdx, sU, 2, 0.72, 0.92));
+          const showTri = expVal !== null ? (h > 0.08 ? 1 : 0) : at(sIdx, sU, 1, 0.35, 0.68) * (1 - at(sIdx, sU, 2, 0.72, 0.92));
           triH.setAttribute("x1", mx(x0)); triH.setAttribute("y1", my(y0));
           triH.setAttribute("x2", mx(qx)); triH.setAttribute("y2", my(y0));
           triV.setAttribute("x1", mx(qx)); triV.setAttribute("y1", my(y0));
@@ -518,7 +520,17 @@
           triH.style.opacity = `${showTri}`;
           triV.style.opacity = `${showTri}`;
 
-          fade(lSlope, at(sIdx, sU, 6, 0.08, 0.55), 8);
+          lSlope.textContent = expVal !== null ? `secant slope ≈ ${mCur.toFixed(2)}` : `slope = ${slope}`;
+          fade(lSlope, expVal !== null ? 1 : at(sIdx, sU, 6, 0.08, 0.55), 8);
+        },
+        explore: {
+          label: "Slide step h (secant → tangent)",
+          min: 0.01, max: 1.8, step: 0.01, value: 0.8,
+          format: (v) => {
+            const h = Math.max(0.002, Number(v));
+            const mCur = (fn(x0 + h) - y0) / h;
+            return `h = ${h.toFixed(2)} · slope ≈ ${mCur.toFixed(2)} (exact ${slope})`;
+          },
         },
       };
     }
@@ -540,21 +552,32 @@
       const dLbl = txt("Δ = b² − 4ac = 0", cx + 230, 108, { fill: T.yellow, "font-size": 22 }, stage);
 
       return {
-        update(u, sIdx = 0, sU = u) {
+        update(u, sIdx = 0, sU = u, expVal = null) {
           fade(axes, at(sIdx, sU, 0, 0.04, 0.45));
           drawStroke(curve, at(sIdx, sU, 0, 0.16, 0.78));
-          // Step 1: Slide parabola smoothly down until vertex kisses x-axis!
-          const slide = easeInOut(at(sIdx, sU, 1, 0.08, 0.82));
-          const offsetY = lerp(-62, 0, slide);
+          // Step 1 slides parabola; Explore slider shifts k directly across 2 → 1 → 0 roots!
+          const offsetY = expVal !== null
+            ? (k - Number(expVal)) * 9
+            : lerp(-62, 0, easeInOut(at(sIdx, sU, 1, 0.08, 0.82)));
           curve.setAttribute("transform", `translate(0 ${offsetY.toFixed(2)})`);
           vDot.setAttribute("cy", cy + offsetY);
-          vDot.style.opacity = `${at(sIdx, sU, 0, 0.60, 0.88)}`;
-          fade(axisSym, at(sIdx, sU, 2, 0.12, 0.55));
+          vDot.style.opacity = `${expVal !== null ? 1 : at(sIdx, sU, 0, 0.60, 0.88)}`;
+          fade(axisSym, expVal !== null ? 1 : at(sIdx, sU, 2, 0.12, 0.55));
           const pulse = at(sIdx, sU, 6, 0.06, 0.70);
           ring.setAttribute("r", `${10 + easeOut(pulse) * 28}`);
           ring.style.opacity = `${pulse > 0 ? (1 - pulse) * 0.9 : 0}`;
-          fade(vLbl, at(sIdx, sU, 6, 0.08, 0.55), 8);
-          fade(dLbl, at(sIdx, sU, 3, 0.10, 0.55), 8);
+          const disc = (2 * m) * (2 * m) - 4 * (expVal !== null ? Number(expVal) : k);
+          dLbl.textContent = expVal !== null ? `Δ = ${Math.round(disc)}  (${disc > 0 ? "2 roots" : disc === 0 ? "1 tangent root!" : "0 real roots"})` : "Δ = b² − 4ac = 0";
+          fade(vLbl, expVal !== null ? (Math.abs(disc) < 1 ? 1 : 0.3) : at(sIdx, sU, 6, 0.08, 0.55), 8);
+          fade(dLbl, expVal !== null ? 1 : at(sIdx, sU, 3, 0.10, 0.55), 8);
+        },
+        explore: {
+          label: "Slide constant k",
+          min: Math.max(0, k - 8), max: k + 8, step: 0.5, value: k,
+          format: (v) => {
+            const disc = (2 * m) * (2 * m) - 4 * Number(v);
+            return `k = ${Number(v).toFixed(1)} · Δ = ${disc.toFixed(0)} · ${disc > 0 ? "2 real roots" : disc === 0 ? "1 double root" : "0 real roots"}`;
+          },
         },
       };
     }
@@ -674,16 +697,18 @@
       const lEq = txt("PF  =  PM  =  x + a", 690, 96, { fill: T.yellow, "font-size": 21, "font-weight": 700 }, stage);
 
       return {
-        update(u) {
-          fade(axes, seg(u, 0, 0.10));
-          drawStroke(curve, seg(u, 0.04, 0.28));
-          fade(dir, seg(u, 0.14, 0.28));
-          fade(lDir, seg(u, 0.20, 0.34));
-          pop(dotF, fx, cy, seg(u, 0.22, 0.34));
-          fade(lF, seg(u, 0.26, 0.38));
+        update(u, sIdx = 0, sU = u, expVal = null) {
+          fade(axes, at(sIdx, sU, 0, 0.04, 0.45));
+          drawStroke(curve, at(sIdx, sU, 0, 0.16, 0.80));
+          fade(dir, at(sIdx, sU, 1, 0.16, 0.62));
+          fade(lDir, at(sIdx, sU, 1, 0.34, 0.72));
+          pop(dotF, fx, cy, at(sIdx, sU, 1, 0.22, 0.60));
+          fade(lF, at(sIdx, sU, 1, 0.40, 0.76));
 
-          const sweep = easeInOut(seg(u, 0.32, 0.90));
-          const y = lerp(-5.0, 5.2, sweep);
+          // Step 2+: sweep point P smoothly; Explore slider lets user drag P freely!
+          const y = expVal !== null
+            ? Number(expVal)
+            : lerp(-4.8, 5.0, easeInOut(at(sIdx, sU, 2, 0.08, 0.90)));
           const x = (y * y) / (4 * a);
           const px = vx + x * sc, py = cy - y * sc;
           segPM.setAttribute("x1", dx); segPM.setAttribute("y1", py);
@@ -692,9 +717,19 @@
           segPF.setAttribute("x2", px); segPF.setAttribute("y2", py);
           dotP.setAttribute("cx", px); dotP.setAttribute("cy", py);
           dotM.setAttribute("cx", dx); dotM.setAttribute("cy", py);
-          const showP = easeOut(seg(u, 0.30, 0.40));
+          const showP = expVal !== null ? 1 : at(sIdx, sU, 2, 0.04, 0.24);
           [segPM, segPF, dotP, dotM].forEach((n) => (n.style.opacity = `${showP}`));
-          fade(lEq, seg(u, 0.48, 0.66), 8);
+          const dist = (x + a).toFixed(2);
+          lEq.textContent = expVal !== null ? `PF = ${dist}  =  PM = ${dist}` : "PF  =  PM  =  x + a";
+          fade(lEq, expVal !== null ? 1 : at(sIdx, sU, 2, 0.35, 0.75), 8);
+        },
+        explore: {
+          label: "Slide P along parabola",
+          min: -5.0, max: 5.0, step: 0.05, value: 3.0,
+          format: (v) => {
+            const x = (v * v) / (4 * a);
+            return `y = ${Number(v).toFixed(1)} · x = ${x.toFixed(2)} · PF = PM = ${(x + a).toFixed(2)}`;
+          },
         },
       };
     }
@@ -719,10 +754,15 @@
       }
       const lbl = txt(`S∞ = ${vis.a} / (1 − ${r.toFixed(2)}) = ${vis.s_inf}`, 468, 344, { fill: T.yellow, "font-size": 24, "font-weight": 700 }, stage);
       return {
-        update(u) {
-          drawStroke(frame, seg(u, 0.02, 0.16));
-          rects.forEach(({ node, i }) => fade(node, seg(u, 0.14 + i * 0.08, 0.28 + i * 0.08)));
-          fade(lbl, seg(u, 0.74, 0.90), 8);
+        update(u, sIdx = 0, sU = u) {
+          drawStroke(frame, at(sIdx, sU, 0, 0.06, 0.55));
+          // Step 0 shows first 2 slices; Step 1–2 reveal shrinking infinite tail
+          rects.forEach(({ node, i }) => {
+            if (i < 2) fade(node, at(sIdx, sU, 0, 0.45 + i * 0.2, 0.8 + i * 0.15));
+            else if (i < 5) fade(node, at(sIdx, sU, 1, (i - 2) * 0.22, (i - 2) * 0.22 + 0.36));
+            else fade(node, at(sIdx, sU, 2, (i - 5) * 0.22, (i - 5) * 0.22 + 0.35));
+          });
+          fade(lbl, at(sIdx, sU, 5, 0.12, 0.60), 8);
         },
       };
     }
@@ -749,9 +789,14 @@
       }
       const lbl = txt(`${vis.real_n}² = ${vis.ans}`, 700, 190, { fill: T.yellow, "font-size": 32, "font-weight": 700 }, stage);
       return {
-        update(u) {
-          layers.forEach((lg, idx) => fade(lg, seg(u, 0.05 + idx * 0.095, 0.19 + idx * 0.095), -10));
-          fade(lbl, seg(u, 0.72, 0.88), 8);
+        update(u, sIdx = 0, sU = u) {
+          layers.forEach((lg, idx) => {
+            if (idx === 0) fade(lg, at(sIdx, sU, 1, 0.10, 0.60), -10);
+            else if (idx === 1) fade(lg, at(sIdx, sU, 2, 0.12, 0.68), -10);
+            else if (idx < 4) fade(lg, at(sIdx, sU, 3, (idx - 2) * 0.35, (idx - 2) * 0.35 + 0.45), -10);
+            else fade(lg, at(sIdx, sU, 4, (idx - 4) * 0.24, (idx - 4) * 0.24 + 0.38), -10);
+          });
+          fade(lbl, at(sIdx, sU, 5, 0.12, 0.58), 8);
         },
       };
     }
@@ -807,19 +852,20 @@
       const lC = txt(`(${vis.h}, ${vis.k})`, cx, cy + 28, { fill: T.yellow, "font-size": 20, "font-weight": 700 }, stage);
       const lR = txt(`r = ${vis.r || "?"}`, cx + r * 0.5, cy - 20, { fill: T.yellow, "font-size": 22, "font-weight": 700 }, stage);
       return {
-        update(u) {
-          pop(dC, cx, cy, seg(u, 0.04, 0.14));
-          fade(lC, seg(u, 0.10, 0.22));
-          drawStroke(circ, seg(u, 0.16, 0.58));
-          circ.setAttribute("fill-opacity", `${T.fillAlpha * easeOut(seg(u, 0.48, 0.72))}`);
-          const a = easeInOut(seg(u, 0.16, 0.58)) * Math.PI * 2;
+        update(u, sIdx = 0, sU = u) {
+          pop(dC, cx, cy, at(sIdx, sU, 1, 0.08, 0.45));
+          fade(lC, at(sIdx, sU, 1, 0.25, 0.65));
+          const sweep = at(sIdx, sU, 4, 0.06, 0.84);
+          drawStroke(circ, sIdx < 4 ? at(sIdx, sU, 1, 0.35, 0.85) * 0.25 : 0.25 + sweep * 0.75);
+          circ.setAttribute("fill-opacity", `${T.fillAlpha * easeOut(at(sIdx, sU, 4, 0.45, 0.90))}`);
+          const a = (sIdx < 4 ? at(sIdx, sU, 1, 0.35, 0.85) * 0.25 : 0.25 + sweep * 0.75) * Math.PI * 2;
           rad.setAttribute("x2", cx + Math.cos(a) * r);
           rad.setAttribute("y2", cy - Math.sin(a) * r);
           dP.setAttribute("cx", cx + Math.cos(a) * r);
           dP.setAttribute("cy", cy - Math.sin(a) * r);
-          rad.style.opacity = `${easeOut(seg(u, 0.12, 0.22))}`;
+          rad.style.opacity = `${at(sIdx, sU, 1, 0.30, 0.55)}`;
           dP.style.opacity = rad.style.opacity;
-          fade(lR, seg(u, 0.62, 0.78), 8);
+          fade(lR, at(sIdx, sU, 5, 0.12, 0.60), 8);
         },
       };
     }
@@ -835,14 +881,14 @@
       const lP = txt(`P (${vis.x1}, ${vis.y1})`, px - 74, py - 6, { fill: T.coral, "font-size": 21, "font-weight": 700 }, stage);
       const lD = txt(`d = ${vis.d}`, hx + 56, (py + hy) / 2, { fill: T.yellow, "font-size": 26, "font-weight": 700 }, stage);
       return {
-        update(u) {
-          drawStroke(line, seg(u, 0.04, 0.28));
-          pop(dP, px, py, seg(u, 0.22, 0.34));
-          fade(lP, seg(u, 0.26, 0.38));
-          drawStroke(perp, seg(u, 0.36, 0.60));
-          pop(dH, hx, hy, seg(u, 0.56, 0.66));
-          fade(ra, seg(u, 0.60, 0.72));
-          fade(lD, seg(u, 0.66, 0.84), 8);
+        update(u, sIdx = 0, sU = u) {
+          drawStroke(line, at(sIdx, sU, 0, 0.06, 0.65));
+          pop(dP, px, py, at(sIdx, sU, 0, 0.52, 0.80));
+          fade(lP, at(sIdx, sU, 0, 0.62, 0.88));
+          drawStroke(perp, at(sIdx, sU, 1, 0.15, 0.78));
+          pop(dH, hx, hy, at(sIdx, sU, 1, 0.64, 0.88));
+          fade(ra, at(sIdx, sU, 1, 0.72, 0.92));
+          fade(lD, at(sIdx, sU, 5, 0.12, 0.58), 8);
         },
       };
     }
@@ -855,16 +901,16 @@
       const lMid = txt(`${vis.both}`, 480, 176, { fill: T.yellow, "font-size": 30, "font-weight": 700 }, stage);
       const lMeta = txt(`Total ${vis.total}  ·  Neither ${vis.neither}  ·  Union ${vis.total - vis.neither}`, 480, 336, { fill: T.muted, "font-size": 19 }, stage);
       return {
-        update(u) {
-          const slide = easeInOut(seg(u, 0.14, 0.56));
-          c1.setAttribute("cx", lerp(290, 412, slide));
-          c2.setAttribute("cx", lerp(670, 548, slide));
-          fade(c1, seg(u, 0.04, 0.18));
-          fade(c2, seg(u, 0.08, 0.22));
-          fade(l1, seg(u, 0.20, 0.36));
-          fade(l2, seg(u, 0.20, 0.36));
-          fade(lMid, seg(u, 0.58, 0.76), 6);
-          fade(lMeta, seg(u, 0.28, 0.44));
+        update(u, sIdx = 0, sU = u) {
+          const slide = easeInOut(at(sIdx, sU, 3, 0.08, 0.78));
+          c1.setAttribute("cx", lerp(310, 412, slide));
+          c2.setAttribute("cx", lerp(650, 548, slide));
+          fade(c1, at(sIdx, sU, 0, 0.08, 0.55));
+          fade(c2, at(sIdx, sU, 0, 0.20, 0.65));
+          fade(l1, at(sIdx, sU, 2, 0.10, 0.52));
+          fade(l2, at(sIdx, sU, 2, 0.22, 0.64));
+          fade(lMeta, at(sIdx, sU, 1, 0.12, 0.60));
+          fade(lMid, at(sIdx, sU, 4, 0.14, 0.62), 6);
         },
       };
     }
@@ -879,14 +925,14 @@
       const l2 = txt("β", 616, cy + 30, { fill: T.yellow, "font-size": 26, "font-style": "italic" }, stage);
       const info = txt(`α + β = ${vis.s}   ·   αβ = ${vis.p}`, 480, 72, { fill: T.coral, "font-size": 24, "font-weight": 700 }, stage);
       return {
-        update(u) {
-          fade(axes, seg(u, 0, 0.12));
-          drawStroke(curve, seg(u, 0.06, 0.36));
-          pop(d1, 344, cy, seg(u, 0.32, 0.44));
-          pop(d2, 616, cy, seg(u, 0.36, 0.48));
-          fade(l1, seg(u, 0.42, 0.56));
-          fade(l2, seg(u, 0.44, 0.58));
-          fade(info, seg(u, 0.56, 0.76), 8);
+        update(u, sIdx = 0, sU = u) {
+          fade(axes, at(sIdx, sU, 0, 0.06, 0.45));
+          drawStroke(curve, at(sIdx, sU, 0, 0.18, 0.78));
+          pop(d1, 344, cy, at(sIdx, sU, 0, 0.64, 0.86));
+          pop(d2, 616, cy, at(sIdx, sU, 0, 0.72, 0.92));
+          fade(l1, at(sIdx, sU, 1, 0.15, 0.52));
+          fade(l2, at(sIdx, sU, 1, 0.28, 0.65));
+          fade(info, at(sIdx, sU, 2, 0.14, 0.62), 8);
         },
       };
     }
@@ -908,13 +954,13 @@
       const lS = txt("Start (0, 0)", ox, oy + 32, { fill: T.teal, "font-size": 19, "font-weight": 700 }, stage);
       const lG = txt(`Goal (${cols}, ${rows})`, ox + gw, oy - gh - 26, { fill: T.yellow, "font-size": 19, "font-weight": 700 }, stage);
       return {
-        update(u) {
-          gLines.forEach((ln, i) => drawStroke(ln, seg(u, 0.02 + i * 0.03, 0.24 + i * 0.03)));
-          pop(dS, ox, oy, seg(u, 0.18, 0.28));
-          pop(dG, ox + gw, oy - gh, seg(u, 0.24, 0.34));
-          fade(lS, seg(u, 0.22, 0.32));
-          fade(lG, seg(u, 0.28, 0.38));
-          drawStroke(pathA, seg(u, 0.42, 0.84));
+        update(u, sIdx = 0, sU = u) {
+          gLines.forEach((ln, i) => drawStroke(ln, at(sIdx, sU, 0, 0.04 + i * 0.06, 0.34 + i * 0.06)));
+          pop(dS, ox, oy, at(sIdx, sU, 0, 0.45, 0.72));
+          pop(dG, ox + gw, oy - gh, at(sIdx, sU, 0, 0.58, 0.84));
+          fade(lS, at(sIdx, sU, 0, 0.52, 0.78));
+          fade(lG, at(sIdx, sU, 0, 0.64, 0.90));
+          drawStroke(pathA, at(sIdx, sU, 2, 0.10, 0.86));
         },
       };
     }
@@ -937,15 +983,140 @@
         });
       }
       return {
-        update(u) {
+        update(u, sIdx = 0, sU = u) {
           cells.forEach(({ cg, row, active, x, y }) => {
-            // Bring Pascal's triangle rows in promptly so target row is full size by Step 3!
-            pop(cg, x, y, seg(u, 0.02 + row * 0.055, 0.14 + row * 0.055));
-            if (active && u > 0.34) {
-              const pulse = 1 + 0.08 * Math.sin((u - 0.34) * 20);
+            pop(cg, x, y, at(sIdx, sU, 1, 0.04 + row * 0.12, 0.28 + row * 0.12));
+            if (active && sIdx >= 2) {
+              const pulse = 1 + 0.09 * Math.sin((sIdx * 4 + sU * 10));
               cg.setAttribute("transform", `translate(${x} ${y}) scale(${pulse.toFixed(3)}) translate(${-x} ${-y})`);
             }
           });
+        },
+      };
+    }
+
+    if (t === "gauss_sum") {
+      const n = Math.min(vis.n || 6, 7);
+      const cw = 42, ch = 30;
+      const ox = 480 - (n * cw) / 2, oy = 310;
+      const stair1 = el("g", {}, stage);
+      const stair2 = el("g", {}, stage);
+      for (let i = 1; i <= n; i++) {
+        for (let j = 0; j < i; j++) {
+          el("rect", { x: ox + (i - 1) * cw + 2, y: oy - (j + 1) * ch + 2, width: cw - 4, height: ch - 4, rx: 4, fill: T.blue, "fill-opacity": 0.86 }, stair1);
+          el("rect", { x: ox + (n - i) * cw + 2, y: oy - (n + 1 - j) * ch + 2, width: cw - 4, height: ch - 4, rx: 4, fill: T.coral, "fill-opacity": 0.82 }, stair2);
+        }
+      }
+      const rectOutline = el("rect", { x: ox, y: oy - (n + 1) * ch, width: n * cw, height: (n + 1) * ch, fill: "none", stroke: T.yellow, "stroke-width": 3, rx: 5 }, stage);
+      const lbl = txt(`${vis.real_n} × (${vis.real_n} + 1) / 2 = ${vis.ans}`, 480, 348, { fill: T.yellow, "font-size": 24, "font-weight": 700 }, stage);
+      return {
+        update(u, sIdx = 0, sU = u, expVal = null) {
+          fade(stair1, at(sIdx, sU, 0, 0.08, 0.65));
+          const join = expVal !== null ? Number(expVal) : easeInOut(at(sIdx, sU, 2, 0.08, 0.84));
+          fade(stair2, expVal !== null ? 1 : at(sIdx, sU, 1, 0.15, 0.72));
+          stair2.setAttribute("transform", `translate(${lerp(90, 0, join).toFixed(2)} ${lerp(-42, 0, join).toFixed(2)})`);
+          drawStroke(rectOutline, expVal !== null ? join : at(sIdx, sU, 2, 0.55, 0.92));
+          fade(lbl, at(sIdx, sU, 4, 0.15, 0.68), 8);
+        },
+        explore: {
+          label: "Slide flipped staircase",
+          min: 0, max: 1, step: 0.01, value: 1,
+          format: (v) => v > 0.92 ? `Rectangle locked: ${vis.real_n} × ${vis.real_n + 1}` : `Joining: ${Math.round(v * 100)}%`,
+        },
+      };
+    }
+
+    if (t === "pythag_area") {
+      const a = vis.a || 3, b = vis.b || 4, c = vis.c || 5;
+      const tot = a + b, s = 264, ox = 348, oy = 46;
+      const pa = (a / tot) * s, pb = (b / tot) * s;
+      const outer = el("rect", { x: ox, y: oy, width: s, height: s, fill: "none", stroke: T.axis, "stroke-width": 2.4 }, stage);
+      const tris = [
+        el("polygon", { points: `${ox},${oy} ${ox + pb},${oy} ${ox},${oy + pb}`, fill: T.blue, "fill-opacity": 0.42, stroke: T.blue, "stroke-width": 2 }, stage),
+        el("polygon", { points: `${ox + pb},${oy} ${ox + s},${oy} ${ox + s},${oy + pa}`, fill: T.teal, "fill-opacity": 0.42, stroke: T.teal, "stroke-width": 2 }, stage),
+        el("polygon", { points: `${ox + s},${oy + pa} ${ox + s},${oy + s} ${ox + pa},${oy + s}`, fill: T.purple, "fill-opacity": 0.42, stroke: T.purple, "stroke-width": 2 }, stage),
+        el("polygon", { points: `${ox + pa},${oy + s} ${ox},${oy + s} ${ox},${oy + pb}`, fill: T.coral, "fill-opacity": 0.42, stroke: T.coral, "stroke-width": 2 }, stage),
+      ];
+      // Ensure exact right-triangle framing matching (a, b) legs cleanly
+      tris[0].setAttribute("points", `${ox},${oy} ${ox + pb},${oy} ${ox},${oy + pa}`);
+      tris[1].setAttribute("points", `${ox + pb},${oy} ${ox + s},${oy} ${ox + s},${oy + pb}`);
+      tris[2].setAttribute("points", `${ox + s},${oy + pb} ${ox + s},${oy + s} ${ox + pa},${oy + s}`);
+      tris[3].setAttribute("points", `${ox + pa},${oy + s} ${ox},${oy + s} ${ox},${oy + pa}`);
+      const inner = el("polygon", {
+        points: `${ox + pb},${oy} ${ox + s},${oy + pb} ${ox + pa},${oy + s} ${ox},${oy + pa}`,
+        fill: T.yellow, "fill-opacity": 0.24, stroke: T.yellow, "stroke-width": 3.4,
+      }, stage);
+      const lInner = txt(`c² = ${c * c}`, 480, oy + s / 2, { fill: T.yellow, "font-size": 28, "font-weight": 700 }, stage);
+      const lOut = txt(`${a} + ${b} = ${tot}`, 480, oy - 22, { fill: T.ink, "font-size": 19, "font-weight": 700 }, stage);
+      const lFormula = txt(`${a}² + ${b}² = ${c}²`, 480, oy + s + 34, { fill: T.green, "font-size": 23, "font-weight": 700 }, stage);
+      return {
+        update(u, sIdx = 0, sU = u) {
+          drawStroke(outer, at(sIdx, sU, 0, 0.06, 0.65));
+          fade(lOut, at(sIdx, sU, 0, 0.45, 0.85));
+          tris.forEach((tr, i) => fade(tr, at(sIdx, sU, 2, i * 0.14, i * 0.14 + 0.36)));
+          fade(inner, at(sIdx, sU, 3, 0.15, 0.72));
+          fade(lInner, at(sIdx, sU, 4, 0.14, 0.62));
+          fade(lFormula, at(sIdx, sU, 5, 0.14, 0.65), 8);
+        },
+      };
+    }
+
+    if (t === "inscribed_angle") {
+      const central = vis.central || 108;
+      const cx = 480, cy = 190, r = 136;
+      const rad = (central * Math.PI) / 180;
+      const aAng = -Math.PI / 2 - rad / 2, bAng = -Math.PI / 2 + rad / 2;
+      const ax = cx + r * Math.cos(aAng), ay = cy - r * Math.sin(aAng);
+      const bx = cx + r * Math.cos(bAng), by = cy - r * Math.sin(bAng);
+
+      const circ = el("circle", { cx, cy, r, fill: "none", stroke: T.blue, "stroke-width": 3.4 }, stage);
+      const radA = el("line", { x1: cx, y1: cy, x2: ax, y2: ay, stroke: T.yellow, "stroke-width": 3 }, stage);
+      const radB = el("line", { x1: cx, y1: cy, x2: bx, y2: by, stroke: T.yellow, "stroke-width": 3 }, stage);
+      const radP = el("line", { x1: cx, y1: cy, x2: cx, y2: cy - r, stroke: T.purple, "stroke-width": 2.4, "stroke-dasharray": "6 5" }, stage);
+      const chA = el("line", { x1: ax, y1: ay, stroke: T.teal, "stroke-width": 3 }, stage);
+      const chB = el("line", { x1: bx, y1: by, stroke: T.teal, "stroke-width": 3 }, stage);
+      const dO = el("circle", { cx, cy, r: 6.5, fill: T.yellow }, stage);
+      const dA = el("circle", { cx: ax, cy: ay, r: 6.5, fill: T.coral }, stage);
+      const dB = el("circle", { cx: bx, cy: by, r: 6.5, fill: T.coral }, stage);
+      const dP = el("circle", { r: 7, fill: T.teal }, stage);
+      const lO = txt(`O (${central}°)`, cx, cy - 22, { fill: T.yellow, "font-size": 19, "font-weight": 700 }, stage);
+      const lA = txt("A", ax - 20, ay + 12, { fill: T.coral, "font-size": 21, "font-weight": 700 }, stage);
+      const lB = txt("B", bx + 20, by + 12, { fill: T.coral, "font-size": 21, "font-weight": 700 }, stage);
+      const lP = txt(`P (${central / 2}°)`, cx, cy - r - 20, { fill: T.teal, "font-size": 20, "font-weight": 700 }, stage);
+
+      return {
+        update(u, sIdx = 0, sU = u, expVal = null) {
+          drawStroke(circ, at(sIdx, sU, 0, 0.04, 0.50));
+          pop(dO, cx, cy, at(sIdx, sU, 0, 0.30, 0.54));
+          drawStroke(radA, at(sIdx, sU, 0, 0.42, 0.68));
+          drawStroke(radB, at(sIdx, sU, 0, 0.50, 0.76));
+          pop(dA, ax, ay, at(sIdx, sU, 0, 0.62, 0.80));
+          pop(dB, bx, by, at(sIdx, sU, 0, 0.66, 0.84));
+          fade(lO, at(sIdx, sU, 0, 0.55, 0.85));
+          fade(lA, at(sIdx, sU, 0, 0.68, 0.88));
+          fade(lB, at(sIdx, sU, 0, 0.72, 0.92));
+
+          // Sweep P along major arc — angle stays locked at central/2!
+          const pDeg = expVal !== null
+            ? Number(expVal)
+            : lerp(52, 128, easeInOut(at(sIdx, sU, 4, 0.08, 0.88)));
+          const pAng = (pDeg * Math.PI) / 180;
+          const px = cx + r * Math.cos(pAng), py = cy - r * Math.sin(pAng);
+          radP.setAttribute("x2", px); radP.setAttribute("y2", py);
+          chA.setAttribute("x2", px); chA.setAttribute("y2", py);
+          chB.setAttribute("x2", px); chB.setAttribute("y2", py);
+          dP.setAttribute("cx", px); dP.setAttribute("cy", py);
+          lP.setAttribute("x", px); lP.setAttribute("y", py - 24);
+          fade(radP, at(sIdx, sU, 2, 0.10, 0.58));
+          fade(chA, at(sIdx, sU, 1, 0.12, 0.55));
+          fade(chB, at(sIdx, sU, 1, 0.22, 0.65));
+          fade(dP, at(sIdx, sU, 1, 0.08, 0.40));
+          fade(lP, at(sIdx, sU, 1, 0.35, 0.70));
+        },
+        explore: {
+          label: "Slide point P around major arc",
+          min: 30, max: 150, step: 1, value: 90,
+          format: () => `∠AOB = ${central}°  →  ∠APB is ALWAYS ${central / 2}°`,
         },
       };
     }
@@ -1066,6 +1237,7 @@
   let fpsCount = 0;
   let fpsTimer = 0;
   let onPrefsChange = null;
+  let exploreVal = null;
 
   const dom = {};
   function bindDom() {
@@ -1090,15 +1262,40 @@
     dom.title = document.getElementById("videoTitle");
     dom.statusTag = document.getElementById("videoStatusTag");
     dom.ansChip = document.getElementById("modalAnswerChip");
+    dom.exploreBar = document.getElementById("playerExploreBar");
+    dom.exploreLbl = document.getElementById("playerExploreLabel");
+    dom.exploreInput = document.getElementById("playerExploreInput");
+    dom.exploreVal = document.getElementById("playerExploreValue");
+    dom.exploreReset = document.getElementById("playerExploreReset");
 
     dom.playBtn.addEventListener("click", togglePlay);
     dom.prevBtn.addEventListener("click", () => jumpStep(-1));
     dom.nextBtn.addEventListener("click", () => jumpStep(1));
     dom.scrub.addEventListener("input", () => {
       stopSpeech();
+      exploreVal = null;
       curTime = (Number(dom.scrub.value) / 1000) * totalTime;
       renderFrame(true);
     });
+    if (dom.exploreInput) {
+      dom.exploreInput.addEventListener("input", () => {
+        if (!scene || !scene.explore) return;
+        pauseLoop();
+        exploreVal = Number(dom.exploreInput.value);
+        dom.exploreVal.textContent = scene.explore.format(exploreVal);
+        renderFrame(false);
+      });
+    }
+    if (dom.exploreReset) {
+      dom.exploreReset.addEventListener("click", () => {
+        exploreVal = null;
+        if (scene && scene.explore) {
+          dom.exploreInput.value = String(scene.explore.value);
+          dom.exploreVal.textContent = "Live animation mode";
+        }
+        renderFrame(false);
+      });
+    }
     const speeds = [0.75, 1, 1.25, 1.5, 2];
     dom.speedBtn.addEventListener("click", () => {
       speed = speeds[(speeds.indexOf(speed) + 1) % speeds.length];
@@ -1116,6 +1313,7 @@
       applyTheme();
       if (activeQ) {
         scene = buildScene(dom.svg, activeQ.visual, activeQ, THEMES[prefs.videoBg] || THEMES.black);
+        syncExploreBar();
         renderFrame(true);
       }
       if (onPrefsChange) onPrefsChange(prefs);
@@ -1124,7 +1322,36 @@
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
       else if (dom.stage.requestFullscreen) dom.stage.requestFullscreen().catch(() => {});
     });
+
+    // Keyboard shortcuts while player modal is open
+    window.addEventListener("keydown", (e) => {
+      if (!dom.modal || dom.modal.classList.contains("hidden")) return;
+      const tag = (e.target && e.target.tagName) || "";
+      if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+      if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); jumpStep(1); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); jumpStep(-1); }
+      else if (e.key.toLowerCase() === "m") { dom.voiceBtn.click(); }
+      else if (e.key.toLowerCase() === "b") { dom.bgBtn.click(); }
+      else if (e.key.toLowerCase() === "f") { dom.fsBtn.click(); }
+    });
     dom.bound = true;
+  }
+
+  function syncExploreBar() {
+    if (!dom.exploreBar) return;
+    if (!scene || !scene.explore) {
+      dom.exploreBar.classList.add("hidden");
+      return;
+    }
+    const cfg = scene.explore;
+    dom.exploreLbl.textContent = cfg.label;
+    dom.exploreInput.min = String(cfg.min);
+    dom.exploreInput.max = String(cfg.max);
+    dom.exploreInput.step = String(cfg.step);
+    dom.exploreInput.value = String(exploreVal !== null ? exploreVal : cfg.value);
+    dom.exploreVal.textContent = exploreVal !== null ? cfg.format(exploreVal) : "Drag to explore live";
+    dom.exploreBar.classList.remove("hidden");
   }
 
   function applyTheme() {
@@ -1147,7 +1374,11 @@
       b.type = "button";
       b.className = "step-dot";
       b.title = `Jump to step ${i + 1}`;
+      const fill = document.createElement("span");
+      fill.className = "step-dot-fill";
+      b.appendChild(fill);
       b.addEventListener("click", () => {
+        exploreVal = null;
         curTime = (i / count) * totalTime + 0.02;
         activeStep = -1;
         renderFrame(true);
@@ -1185,7 +1416,16 @@
         stepLocal = 1;
       }
     }
-    scene.update(progress, idx, stepLocal);
+    scene.update(progress, idx, stepLocal, exploreVal);
+
+    // Smooth real-time progress fill inside the active step pill!
+    Array.from(dom.stepDots.children).forEach((dot, i) => {
+      const fill = dot.querySelector(".step-dot-fill");
+      if (!fill) return;
+      if (i < idx) fill.style.width = "100%";
+      else if (i === idx) fill.style.width = `${(stepLocal * 100).toFixed(1)}%`;
+      else fill.style.width = "0%";
+    });
 
     const T = THEMES[prefs.videoBg === "white" ? "white" : "black"];
     if (idx !== activeStep || forceText) {
@@ -1283,6 +1523,7 @@
       if (opts.onPrefsChange) onPrefsChange = opts.onPrefsChange;
       activeQ = q;
       activeStep = -1;
+      exploreVal = null;
       const steps = (q.steps && q.steps.length) ? q.steps : [{ eq: answerDisplay || "", say: "" }];
       totalTime = Math.max(MIN_VIDEO_SEC, steps.length * STEP_SEC);
       curTime = 0;
@@ -1293,6 +1534,7 @@
       buildStepDots(steps.length);
       applyTheme();
       scene = buildScene(dom.svg, q.visual, q, THEMES[prefs.videoBg === "white" ? "white" : "black"]);
+      syncExploreBar();
       dom.modal.classList.remove("hidden");
       prefetchAllSteps(q);
       renderFrame(true);

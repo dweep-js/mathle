@@ -975,5 +975,165 @@
       "b": 1
     },
     "verified": true
+  },
+  {
+    "id": "gauss-e51b3675",
+    "chapter": "Sequences & Series",
+    "topics": [
+      "Sequences & Series",
+      "Visual Proofs",
+      "Algebra"
+    ],
+    "difficulty": "Core",
+    "source": "Free Verified API",
+    "title": "Gauss's Staircase",
+    "question": "Find the exact sum of the first 20 positive integers:  1 + 2 + 3 + … + 20",
+    "answer_display": "210",
+    "accepted": [
+      "210"
+    ],
+    "answer_type": "real",
+    "answer_numeric": 210.0,
+    "steps": [
+      {
+        "eq": "1 + 2 + 3 + … + 20",
+        "say": "Picture each number as a vertical column of unit blocks. Stacking one, two, three, all the way up to 20 builds a staircase whose total area equals the sum we want."
+      },
+      {
+        "eq": "Duplicate staircase  &  flip 180°",
+        "say": "Adding a staircase directly is tedious, so make an exact second copy of it and rotate that copy upside down. Notice we have doubled the total area on purpose."
+      },
+      {
+        "eq": "Snap together  →  20 × 21 rectangle",
+        "say": "Watch the flipped staircase slide right onto the original with zero gaps! Every single column now has height one plus 20, giving a crisp rectangle of width 20 and height 21."
+      },
+      {
+        "eq": "2 · S  =  20 · (21)  =  420",
+        "say": "Because that rectangle holds TWO copies of our sum, multiplying 20 by 21 gives 420 — exactly twice the answer we need."
+      },
+      {
+        "eq": "S  =  20(21) / 2  =  420 / 2",
+        "say": "Now divide by two to remove the extra flipped copy. That's the exact geometric reason Gauss's formula has a divide-by-two."
+      },
+      {
+        "eq": "Sum  =  210",
+        "say": "Halving 420 leaves 210. Quick check: pairing first and last gives 21 repeated 10 times — exact match!"
+      }
+    ],
+    "visual": {
+      "type": "gauss_sum",
+      "n": 7,
+      "real_n": 20,
+      "ans": 210
+    },
+    "created_date": "2026-12-31",
+    "date": null
+  },
+  {
+    "id": "pyth-5aa5a41f",
+    "chapter": "Geometry",
+    "topics": [
+      "Geometry",
+      "Visual Proofs",
+      "Algebra"
+    ],
+    "difficulty": "Core",
+    "source": "Free Verified API",
+    "title": "Tilted Square Proof",
+    "question": "Four identical right triangles with legs 6 and 8 frame a tilted inner square inside a larger (14) × (14) square. Find the area of the inner square.",
+    "answer_display": "100",
+    "accepted": [
+      "100"
+    ],
+    "answer_type": "real",
+    "answer_numeric": 100.0,
+    "steps": [
+      {
+        "eq": "Outer side = 6 + 8 = 14",
+        "say": "Each side of the big square is split into a short leg of length 6 and a long leg of length 8. So the outer frame is a clean 14 by 14 square."
+      },
+      {
+        "eq": "Outer area = (6 + 8)² = 196",
+        "say": "First measure the entire space inside the outer boundary: 14 squared equals 196 square units."
+      },
+      {
+        "eq": "4 triangles = 4 · (½ · 6 · 8) = 96",
+        "say": "The four identical right triangles hug the corners. Each triangle has area half times 6 times 8, so all four together cover exactly 96 square units."
+      },
+      {
+        "eq": "Why is the inner shape a true square?",
+        "say": "At each corner where two triangles meet, the two acute angles sum to ninety degrees — leaving an exact ninety-degree corner inside, with all four sides equal to the hypotenuse c."
+      },
+      {
+        "eq": "c² = 196 − 96 = 100",
+        "say": "Subtracting the four triangles from the big square exposes the inner tilted square directly: 196 minus 96 equals 100."
+      },
+      {
+        "eq": "Check:   6² + 8² = 36 + 64 = 100 = 10²",
+        "say": "Notice expanding (6 plus 8) squared minus two times 6 times 8 cancels the middle term and leaves 6 squared plus 8 squared — a one-picture proof of Pythagoras giving 100!"
+      }
+    ],
+    "visual": {
+      "type": "pythag_area",
+      "a": 6,
+      "b": 8,
+      "c": 10,
+      "ans": 100
+    },
+    "created_date": "2026-12-31",
+    "date": null
+  },
+  {
+    "id": "insc-ea6dad4e",
+    "chapter": "Circles",
+    "topics": [
+      "Circles",
+      "Geometry",
+      "Visual Proofs"
+    ],
+    "difficulty": "Core",
+    "source": "Free Verified API",
+    "title": "Half-Angle on the Circle",
+    "question": "Points A, B, and P lie on a circle with center O such that central angle ∠AOB = 120°. If P lies on the major arc AB, find ∠APB in degrees.",
+    "answer_display": "60",
+    "accepted": [
+      "60",
+      "60°"
+    ],
+    "answer_type": "real",
+    "answer_numeric": 60.0,
+    "steps": [
+      {
+        "eq": "Center O,  ∠AOB = 120°,  find ∠APB",
+        "say": "Place A and B on a circle with center O so the central angle AOB opens to 120 degrees. Point P sits anywhere along the far major arc AB."
+      },
+      {
+        "eq": "OA = OB = OP = r  (all radii!)",
+        "say": "Why can we relate the center to the edge? Because every line segment from O to the circle is a radius — so triangles OAP and OBP are both automatically isosceles!"
+      },
+      {
+        "eq": "Isosceles base angles come in equal pairs",
+        "say": "Draw the dashed radius OP. That splits angle APB into two pieces, say alpha and beta. By the exterior angle rule, the central angles at O double to two alpha and two beta."
+      },
+      {
+        "eq": "∠AOB  =  2(α + β)  =  2 · ∠APB",
+        "say": "Adding those two doubled angles gives the classic Inscribed Angle Theorem: the central angle is ALWAYS exactly twice the inscribed angle standing on the same arc."
+      },
+      {
+        "eq": "∠APB  =  120° / 2  =  60°",
+        "say": "So no matter where you slide point P along the major arc, angle APB stays locked at half of 120 degrees — exactly 60 degrees!"
+      },
+      {
+        "eq": "Answer:   60°",
+        "say": "Sanity check: when AOB is a straight diameter of one eighty degrees, half is ninety degrees — Thales's theorem! Here half of 120 gives 60 degrees."
+      }
+    ],
+    "visual": {
+      "type": "inscribed_angle",
+      "central": 120,
+      "inscribed": 60
+    },
+    "created_date": "2026-12-31",
+    "date": null
   }
 ]

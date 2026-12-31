@@ -291,6 +291,57 @@
       `);
     }
 
+    if (t === "gauss_sum") {
+      const n = 6, cw = 26, ch = 18, ox = 132, oy = 166;
+      let blocks = "";
+      for (let i = 1; i <= n; i++) {
+        for (let j = 0; j < i; j++) {
+          blocks += `<rect x="${ox + (i - 1) * cw + 1}" y="${oy - (j + 1) * ch + 1}" width="${cw - 2}" height="${ch - 2}" rx="3" fill="${BLUE}" fill-opacity="0.8"/>`;
+        }
+      }
+      return wrap(`${blocks}<text x="210" y="192" fill="${YELLOW}" font-size="13" text-anchor="middle">1 + 2 + 3 + … + ${vis.real_n} = ?</text>`);
+    }
+
+    if (t === "pythag_area") {
+      const a = vis.a || 3, b = vis.b || 4;
+      const tot = a + b, s = 148, ox = 136, oy = 24;
+      const pa = (a / tot) * s, pb = (b / tot) * s;
+      return wrap(`
+        <rect x="${ox}" y="${oy}" width="${s}" height="${s}" fill="none" stroke="${MUTED}" stroke-width="1.8"/>
+        <polygon points="${ox},${oy + pb} ${ox + pa},${oy + s} ${ox + s},${oy + pa} ${ox + pb},${oy}" fill="rgba(246,193,119,0.22)" stroke="${YELLOW}" stroke-width="2.4"/>
+        <text x="210" y="${oy + s / 2 + 5}" fill="${YELLOW}" font-size="15" font-weight="700" text-anchor="middle">c² = ?</text>
+        <text x="${ox - 10}" y="${oy + pb / 2}" fill="${TEAL}" font-size="12" text-anchor="end">${b}</text>
+        <text x="${ox - 10}" y="${oy + pb + pa / 2}" fill="${CORAL}" font-size="12" text-anchor="end">${a}</text>
+        <text x="210" y="194" fill="${MUTED}" font-size="12" text-anchor="middle">Outer square (${a}+${b}) × (${a}+${b})</text>
+      `);
+    }
+
+    if (t === "inscribed_angle") {
+      const cx = 210, cy = 104, r = 70;
+      const rad = ((vis.central || 108) * Math.PI) / 180;
+      const aAng = -Math.PI / 2 - rad / 2, bAng = -Math.PI / 2 + rad / 2;
+      const pAng = Math.PI * 0.62;
+      const ax = cx + r * Math.cos(aAng), ay = cy - r * Math.sin(aAng);
+      const bx = cx + r * Math.cos(bAng), by = cy - r * Math.sin(bAng);
+      const px = cx + r * Math.cos(pAng), py = cy - r * Math.sin(pAng);
+      return wrap(`
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${BLUE}" stroke-width="2.4"/>
+        <line x1="${cx}" y1="${cy}" x2="${ax.toFixed(1)}" y2="${ay.toFixed(1)}" stroke="${YELLOW}" stroke-width="2.2"/>
+        <line x1="${cx}" y1="${cy}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="${YELLOW}" stroke-width="2.2"/>
+        <line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${ax.toFixed(1)}" y2="${ay.toFixed(1)}" stroke="${TEAL}" stroke-width="2.2"/>
+        <line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="${TEAL}" stroke-width="2.2"/>
+        <circle cx="${cx}" cy="${cy}" r="4.5" fill="${YELLOW}"/>
+        <circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="4.5" fill="${CORAL}"/>
+        <circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="4.5" fill="${CORAL}"/>
+        <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5" fill="${TEAL}"/>
+        <text x="${cx}" y="${cy + 20}" fill="${YELLOW}" font-size="12" text-anchor="middle">${vis.central}°</text>
+        <text x="${px - 10}" y="${py - 10}" fill="${TEAL}" font-size="12" text-anchor="middle">P (?°)</text>
+        <text x="${ax - 12}" y="${ay + 6}" fill="${CORAL}" font-size="12">A</text>
+        <text x="${bx + 10}" y="${by + 6}" fill="${CORAL}" font-size="12">B</text>
+        <text x="210" y="196" fill="${MUTED}" font-size="12" text-anchor="middle">Center O · ∠AOB = ${vis.central}°</text>
+      `);
+    }
+
     return "";
   };
 })();

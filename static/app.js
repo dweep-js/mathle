@@ -258,9 +258,10 @@
           <button class="btn secondary js-show-btn">Show Answer</button>
         </div>
         <form class="type-form hidden js-form" autocomplete="off">
-          <input type="text" class="js-input" placeholder="e.g. 3/2, 6, or -1-i" value="${esc(act.typed_answer || "")}" />
+          <input type="text" class="js-input" placeholder="e.g. 3/2, sqrt(3)/2, or -1-i" value="${esc(act.typed_answer || "")}" />
           <button type="submit" class="btn accent">Check &amp; Watch</button>
         </form>
+        <div class="math-preview hidden js-preview"><span class="mp-lbl">Preview</span><span class="mp-val js-preview-val"></span></div>
         <div class="banner hidden js-banner"></div>
       `;
     }
@@ -300,12 +301,42 @@
     const typeBtn = card.querySelector(".js-type-btn");
     const form = card.querySelector(".js-form");
     const input = card.querySelector(".js-input");
+    const preview = card.querySelector(".js-preview");
+    const previewVal = card.querySelector(".js-preview-val");
     const banner = card.querySelector(".js-banner");
+
+    function updateMathPreview() {
+      if (!preview || !previewVal || !input) return;
+      const raw = input.value.trim();
+      if (!raw) {
+        preview.classList.add("hidden");
+        return;
+      }
+      preview.classList.remove("hidden");
+      let tex = raw
+        .replace(/−/g, "-")
+        .replace(/×/g, "\\times ")
+        .replace(/·/g, "\\cdot ")
+        .replace(/pi\b/gi, "\\pi ")
+        .replace(/sqrt\(([^)]+)\)/gi, "\\sqrt{$1}")
+        .replace(/(-?\d+)\s*\/\s*(\d+)/g, "\\frac{$1}{$2}")
+        .replace(/\^([0-9a-zA-Z]{2,})/g, "^{$1}");
+      if (window.katex && window.katex.render) {
+        try {
+          window.katex.render(tex, previewVal, { displayMode: false, throwOnError: false, strict: false });
+          return;
+        } catch (_) {}
+      }
+      previewVal.textContent = raw;
+    }
+
     if (typeBtn && form) {
       typeBtn.addEventListener("click", () => {
         form.classList.remove("hidden");
+        updateMathPreview();
         input.focus();
       });
+      input.addEventListener("input", updateMathPreview);
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
         const ans = input.value.trim();

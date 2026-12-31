@@ -836,6 +836,146 @@ def _gen_vieta_roots(rng):
     }
 
 
+def _gen_gauss_sum(rng):
+    n = rng.choice([20, 25, 30, 40, 50, 60, 100])
+    ans = n * (n + 1) // 2
+    q = f"Find the exact sum of the first {n} positive integers:  1 + 2 + 3 + … + {n}"
+    return {
+        "id": _make_id("gauss", q),
+        "chapter": "Sequences & Series",
+        "topics": ["Sequences & Series", "Visual Proofs", "Algebra"],
+        "difficulty": "Core",
+        "source": "Free Verified API",
+        "title": "Gauss's Staircase",
+        "question": q,
+        "answer_display": str(ans),
+        "accepted": [str(ans)],
+        "answer_type": "real",
+        "answer_numeric": float(ans),
+        "steps": [
+            {
+                "eq": f"1 + 2 + 3 + … + {n}",
+                "say": f"Picture each number as a vertical column of unit blocks. Stacking one, two, three, all the way up to {n} builds a staircase whose total area equals the sum we want.",
+            },
+            {
+                "eq": "Duplicate staircase  &  flip 180°",
+                "say": "Adding a staircase directly is tedious, so make an exact second copy of it and rotate that copy upside down. Notice we have doubled the total area on purpose.",
+            },
+            {
+                "eq": f"Snap together  →  {n} × {n + 1} rectangle",
+                "say": f"Watch the flipped staircase slide right onto the original with zero gaps! Every single column now has height one plus {n}, giving a crisp rectangle of width {n} and height {n + 1}.",
+            },
+            {
+                "eq": f"2 · S  =  {n} · ({n + 1})  =  {n * (n + 1)}",
+                "say": f"Because that rectangle holds TWO copies of our sum, multiplying {n} by {n + 1} gives {n * (n + 1)} — exactly twice the answer we need.",
+            },
+            {
+                "eq": f"S  =  {n}({n + 1}) / 2  =  {n * (n + 1)} / 2",
+                "say": "Now divide by two to remove the extra flipped copy. That's the exact geometric reason Gauss's formula has a divide-by-two.",
+            },
+            {
+                "eq": f"Sum  =  {ans}",
+                "say": f"Halving {n * (n + 1)} leaves {ans}. Quick check: pairing first and last gives {n + 1} repeated {n // 2 if n % 2 == 0 else f'{n}/2'} times — exact match!",
+            },
+        ],
+        "visual": {"type": "gauss_sum", "n": min(n, 7), "real_n": n, "ans": ans},
+    }
+
+
+def _gen_pythag_area(rng):
+    a, b, c = rng.choice([(3, 4, 5), (5, 12, 13), (6, 8, 10), (8, 15, 17)])
+    outer = (a + b) ** 2
+    tri4 = 2 * a * b
+    ans = c * c
+    q = f"Four identical right triangles with legs {a} and {b} frame a tilted inner square inside a larger ({a + b}) × ({a + b}) square. Find the area of the inner square."
+    return {
+        "id": _make_id("pyth", q),
+        "chapter": "Geometry",
+        "topics": ["Geometry", "Visual Proofs", "Algebra"],
+        "difficulty": "Core",
+        "source": "Free Verified API",
+        "title": "Tilted Square Proof",
+        "question": q,
+        "answer_display": str(ans),
+        "accepted": [str(ans)],
+        "answer_type": "real",
+        "answer_numeric": float(ans),
+        "steps": [
+            {
+                "eq": f"Outer side = {a} + {b} = {a + b}",
+                "say": f"Each side of the big square is split into a short leg of length {a} and a long leg of length {b}. So the outer frame is a clean {a + b} by {a + b} square.",
+            },
+            {
+                "eq": f"Outer area = ({a} + {b})² = {outer}",
+                "say": f"First measure the entire space inside the outer boundary: {a + b} squared equals {outer} square units.",
+            },
+            {
+                "eq": f"4 triangles = 4 · (½ · {a} · {b}) = {tri4}",
+                "say": f"The four identical right triangles hug the corners. Each triangle has area half times {a} times {b}, so all four together cover exactly {tri4} square units.",
+            },
+            {
+                "eq": "Why is the inner shape a true square?",
+                "say": "At each corner where two triangles meet, the two acute angles sum to ninety degrees — leaving an exact ninety-degree corner inside, with all four sides equal to the hypotenuse c.",
+            },
+            {
+                "eq": f"c² = {outer} − {tri4} = {ans}",
+                "say": f"Subtracting the four triangles from the big square exposes the inner tilted square directly: {outer} minus {tri4} equals {ans}.",
+            },
+            {
+                "eq": f"Check:   {a}² + {b}² = {a*a} + {b*b} = {ans} = {c}²",
+                "say": f"Notice expanding ({a} plus {b}) squared minus two times {a} times {b} cancels the middle term and leaves {a} squared plus {b} squared — a one-picture proof of Pythagoras giving {ans}!",
+            },
+        ],
+        "visual": {"type": "pythag_area", "a": a, "b": b, "c": c, "ans": ans},
+    }
+
+
+def _gen_inscribed_angle(rng):
+    central = rng.choice([64, 80, 96, 108, 120, 132, 144])
+    ans = central // 2
+    q = f"Points A, B, and P lie on a circle with center O such that central angle ∠AOB = {central}°. If P lies on the major arc AB, find ∠APB in degrees."
+    return {
+        "id": _make_id("insc", q),
+        "chapter": "Circles",
+        "topics": ["Circles", "Geometry", "Visual Proofs"],
+        "difficulty": "Core",
+        "source": "Free Verified API",
+        "title": "Half-Angle on the Circle",
+        "question": q,
+        "answer_display": str(ans),
+        "accepted": [str(ans), f"{ans}°"],
+        "answer_type": "real",
+        "answer_numeric": float(ans),
+        "steps": [
+            {
+                "eq": f"Center O,  ∠AOB = {central}°,  find ∠APB",
+                "say": f"Place A and B on a circle with center O so the central angle AOB opens to {central} degrees. Point P sits anywhere along the far major arc AB.",
+            },
+            {
+                "eq": "OA = OB = OP = r  (all radii!)",
+                "say": "Why can we relate the center to the edge? Because every line segment from O to the circle is a radius — so triangles OAP and OBP are both automatically isosceles!",
+            },
+            {
+                "eq": "Isosceles base angles come in equal pairs",
+                "say": "Draw the dashed radius OP. That splits angle APB into two pieces, say alpha and beta. By the exterior angle rule, the central angles at O double to two alpha and two beta.",
+            },
+            {
+                "eq": "∠AOB  =  2(α + β)  =  2 · ∠APB",
+                "say": "Adding those two doubled angles gives the classic Inscribed Angle Theorem: the central angle is ALWAYS exactly twice the inscribed angle standing on the same arc.",
+            },
+            {
+                "eq": f"∠APB  =  {central}° / 2  =  {ans}°",
+                "say": f"So no matter where you slide point P along the major arc, angle APB stays locked at half of {central} degrees — exactly {ans} degrees!",
+            },
+            {
+                "eq": f"Answer:   {ans}°",
+                "say": f"Sanity check: when AOB is a straight diameter of one eighty degrees, half is ninety degrees — Thales's theorem! Here half of {central} gives {ans} degrees.",
+            },
+        ],
+        "visual": {"type": "inscribed_angle", "central": central, "inscribed": ans},
+    }
+
+
 GENERATORS = [
     _gen_limit_sinc,
     _gen_derivative_tangent,
@@ -852,6 +992,9 @@ GENERATORS = [
     _gen_cond_prob_dice,
     _gen_venn_overlap,
     _gen_vieta_roots,
+    _gen_gauss_sum,
+    _gen_pythag_area,
+    _gen_inscribed_angle,
 ]
 
 
@@ -891,17 +1034,17 @@ Pick ONE topic with visual beauty:
 5. Keep the question statement concise and crisp (1–3 sentences) using clean Unicode math (x², x³, √, π, θ, →, ≤, ≥, ≠, −, ·).
 
 === ANIMATION & DEEP "WHY-FIRST" VOICEOVER SCRIPT ===
-Write EXACTLY 6 to 8 thorough, unhurried step objects for a LONG, deeply clear 3Blue1Brown-style animated lesson paired with natural spoken neural TTS (like Grant Sanderson):
-- "eq": A SHORT visual math line for the screen (max ~52 characters; crisp equation, identity, or key step—never a paragraph).
-- "say": A warm, patient, conversational explanation (28–55 words each!) explaining **WHY** we make every single move, NOT just *what* we do. Never skip logic, never drop a formula out of thin air without explaining where it comes from or what it means geometrically/intuitively! Write math in natural spoken English ("three over two" instead of "3/2", "x squared" instead of "x²", "minus" instead of "−") so the neural voice sounds completely human.
-- Step arc to follow (aim for ~60–90 seconds total narration):
-  1. Restate the puzzle visually & highlight the naive trap or why brute force is messy.
+Write EXACTLY 6 to 7 focused, unhurried step objects for a concise ~1:06–1:24 animated presentation synced to natural spoken neural TTS (like Grant Sanderson / 3Blue1Brown):
+- "eq": A SHORT visual line for the screen (max ~48 characters). Either pure math OR `"Short label:   math"` (note 2+ spaces after `:` or `?` so the player renders the label cleanly beside KaTeX math!). Never mix long prose sentences with equations inside one math run.
+- "say": A warm, patient, conversational explanation (24–42 words each!) explaining **WHY** we make every single move, NOT just *what* we do. Never skip logic, never drop a formula out of thin air! Write math in natural spoken English ("three over two" instead of "3/2", "x squared" instead of "x²", "minus" instead of "−") so the neural voice sounds completely human.
+- "visual_beat": A 3–6 word cue naming what animates on screen *during this exact sentence* (e.g. `"draw axes and curve"`, `"highlight equal sides"`, `"reveal final result"`), so each spoken step aligns cleanly with the visual progression.
+- Step arc to follow (aim for ~66–84 seconds total narration):
+  1. Restate the puzzle visually & highlight why naive brute force is messy.
   2. Build the core geometric/conceptual picture (what the question is *really* asking).
-  3. Motivate & prove/justify the key theorem, identity, or trick (explain *why* it works!).
-  4. Carefully identify every parameter/condition and avoid common pitfalls (signs, domains, double-counting).
-  5. Show the substitution and algebraic manipulation step-by-step — never skip an intermediate step!
-  6. Simplify clearly to the exact answer.
-  7. Perform a quick sanity check, alternative angle, or intuition takeaway confirming the answer makes sense.
+  3. Justify/prove the key theorem, identity, or trick (*why* it works!).
+  4. Carefully identify every parameter & avoid common pitfalls (signs, domains, double-counting).
+  5. Show the explicit substitution and intermediate algebra — never skip a step!
+  6. Simplify clearly to the exact verified answer + a brief sanity check.
 
 === REQUIRED STRICT JSON OUTPUT (NO markdown fences, NO extra text) ===
 {
@@ -915,13 +1058,12 @@ Write EXACTLY 6 to 8 thorough, unhurried step objects for a LONG, deeply clear 3
   "answer_type": "real or complex",
   "answer_numeric": 1.5,
   "steps": [
-    {"eq": "short visual line 1", "say": "detailed, warm, why-first spoken explanation for step 1"},
-    {"eq": "short visual line 2", "say": "detailed geometric/conceptual intuition for step 2"},
-    {"eq": "short visual line 3", "say": "why the key identity/trick works for step 3"},
-    {"eq": "short visual line 4", "say": "careful setup & avoiding traps for step 4"},
-    {"eq": "short visual line 5", "say": "explicit algebraic manipulation for step 5"},
-    {"eq": "short visual line 6", "say": "simplification and intermediate check for step 6"},
-    {"eq": "final result = ...", "say": "final exact answer plus a quick sanity check & takeaway"}
+    {"eq": "short visual line 1", "say": "detailed, warm, why-first spoken explanation for step 1", "visual_beat": "frame problem visually"},
+    {"eq": "short visual line 2", "say": "detailed geometric/conceptual intuition for step 2", "visual_beat": "draw core geometry"},
+    {"eq": "short visual line 3", "say": "why the key identity/trick works for step 3", "visual_beat": "highlight key symmetry"},
+    {"eq": "short visual line 4", "say": "careful setup & avoiding traps for step 4", "visual_beat": "label given parameters"},
+    {"eq": "short visual line 5", "say": "explicit algebraic manipulation for step 5", "visual_beat": "transform and simplify"},
+    {"eq": "Answer:   exact result", "say": "final exact answer plus a quick sanity check & takeaway", "visual_beat": "highlight final answer"}
   ],
   "visual": {"type": "steps"}
 }
@@ -1084,6 +1226,17 @@ def verify_solvable(q):
         expected = vis["s"] ** 2 - 2 * vis["p"]
         if expected != int(round(q["answer_numeric"])):
             return False
+    elif vt == "gauss_sum":
+        rn = vis.get("real_n", 0)
+        if rn < 1 or rn * (rn + 1) // 2 != int(round(q["answer_numeric"])):
+            return False
+    elif vt == "pythag_area":
+        a, b, c = vis["a"], vis["b"], vis["c"]
+        if a * a + b * b != c * c or c * c != int(round(q["answer_numeric"])):
+            return False
+    elif vt == "inscribed_angle":
+        if vis["central"] <= 0 or vis["central"] != 2 * int(round(q["answer_numeric"])):
+            return False
 
     # Verify the stated answer itself passes our checker!
     if not check_answer(q, q["answer_display"]).get("correct"):
@@ -1107,6 +1260,9 @@ _TOPIC_GEN_MAP = {
     "cond_prob": _gen_cond_prob_dice,
     "venn_overlap": _gen_venn_overlap,
     "vieta_roots": _gen_vieta_roots,
+    "gauss_sum": _gen_gauss_sum,
+    "pythag_area": _gen_pythag_area,
+    "inscribed_angle": _gen_inscribed_angle,
 }
 
 
@@ -1127,6 +1283,9 @@ _SHARED_TOPICS = {
     "cond_prob": ["Probability", "Sets & Relations", "Combinatorics"],
     "venn_overlap": ["Sets & Relations", "Probability", "Logic"],
     "vieta_roots": ["Quadratic Equations", "Algebra", "Number Theory"],
+    "gauss_sum": ["Sequences & Series", "Visual Proofs", "Algebra"],
+    "pythag_area": ["Geometry", "Visual Proofs", "Algebra"],
+    "inscribed_angle": ["Circles", "Geometry", "Visual Proofs"],
 }
 
 

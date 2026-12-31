@@ -129,6 +129,13 @@
         </div>
       </div>
 
+      <div id="playerExploreBar" class="explore-bar hidden">
+        <span id="playerExploreLabel" class="explore-label">Explore</span>
+        <input id="playerExploreInput" class="explore-slider" type="range" min="0" max="1" step="0.01" value="0.5" aria-label="Interactive diagram control" />
+        <span id="playerExploreValue" class="explore-value">Drag to explore</span>
+        <button type="button" id="playerExploreReset" class="ctrl-btn">Auto</button>
+      </div>
+
       <div class="player-controls">
         <div class="scrub-row">
           <input id="playerScrub" class="player-scrub" type="range" min="0" max="1000" value="0" aria-label="Timeline scrubber" />

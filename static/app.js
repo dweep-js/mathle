@@ -1,17 +1,98 @@
 (function () {
-  // Seamless dual-mode transport: native Rust/Tauri IPC in desktop app, fetch() on web/Vercel!
+  // Dual-mode transport: native Rust/Tauri IPC in desktop app, fetch() on Vercel/PWA!
   const IS_TAURI = Boolean(window.__TAURI__ && window.__TAURI__.core && window.__TAURI__.core.invoke);
   const tauriInvoke = IS_TAURI ? window.__TAURI__.core.invoke : null;
 
+  // Wordle-style local progress store (no accounts, no login, no likes!)
+  const STORE_KEY = "mathle-progress-v1";
+  function loadLocal() {
+    try {
+      return JSON.parse(localStorage.getItem(STORE_KEY) || "{}") || {};
+    } catch (_) {
+      return {};
+    }
+  }
+  function saveLocal(map) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(map)); } catch (_) {}
+  }
+  let localState = loadLocal(); // { [question_id]: { date, chapter, status, solved, revealed, attempted, typed_answer, answer_display } }
+
+  function getAct(q) {
+    const cur = localState[q.id];
+    if (cur) return cur;
+    return { date: q.created_date || q.date || todayStr, chapter: q.chapter, status: "none", solved: false, revealed: false, attempted: false, typed_answer: "", answer_display: "" };
+  }
+
+  function setAct(q, patch) {
+    const prev = getAct(q);
+    const next = Object.assign({}, prev, patch, { date: q.created_date || q.date || todayStr, chapter: q.chapter });
+    next.status = next.solved ? "solved" : (next.revealed || next.attempted ? "interacted" : "none");
+    localState[q.id] = next;
+    saveLocal(localState);
+    return next;
+  }
+
+  function buildHeatmap(days = 112) {
+    const byDate = {};
+    const chaptersMap = {};
+    Object.values(localState).forEach((entry) => {
+      const d = (entry.date || "").slice(0, 10);
+      if (d) {
+        if (entry.status === "solved") byDate[d] = "solved";
+        else if (entry.status === "interacted" && byDate[d] !== "solved") byDate[d] = "interacted";
+      }
+      const ch = entry.chapter || "Math";
+      if (!chaptersMap[ch]) chaptersMap[ch] = { chapter: ch, total: 0, solved: 0 };
+      chaptersMap[ch].total += 1;
+      if (entry.solved) chaptersMap[ch].solved += 1;
+    });
+
+    const today = new Date();
+    const iso = (dt) => {
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, "0");
+      const d = String(dt.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    };
+
+    const cells = [];
+    let solvedTotal = 0;
+    let interactedTotal = 0;
+    for (let i = days - 1; i >= 0; i--) {
+      const dt = new Date(today);
+      dt.setDate(today.getDate() - i);
+      const ds = iso(dt);
+      const st = byDate[ds] || "none";
+      if (st === "solved") solvedTotal += 1;
+      else if (st === "interacted") interactedTotal += 1;
+      cells.push({ date: ds, status: st });
+    }
+
+    let streak = 0;
+    const cur = new Date(today);
+    if (byDate[iso(cur)] !== "solved") cur.setDate(cur.getDate() - 1);
+    while (byDate[iso(cur)] === "solved") {
+      streak += 1;
+      cur.setDate(cur.getDate() - 1);
+    }
+
+    return {
+      cells,
+      streak,
+      solved_total: solvedTotal,
+      interacted_total: interactedTotal,
+      chapters: Object.values(chaptersMap).sort((a, b) => b.solved - a.solved || b.total - a.total),
+    };
+  }
+
   async function apiGet(path) {
     if (IS_TAURI) {
-      if (path === "/api/feed") return { ok: true, status: 200, data: await tauriInvoke("get_feed") };
+      if (path === "/api/feed") return { ok: true, data: await tauriInvoke("get_feed") };
       if (path.startsWith("/api/random-unsolved")) {
         const u = new URL(path, "http://local");
-        return { ok: true, status: 200, data: await tauriInvoke("get_random_unsolved", { exclude: u.searchParams.get("exclude") }) };
+        return { ok: true, data: await tauriInvoke("get_random_unsolved", { exclude: u.searchParams.get("exclude") }) };
       }
-      if (path === "/api/auth/me") return { ok: true, status: 200, data: { user: null, oauth_configured: false, open_reports: 0 } };
-      if (path === "/api/config") return { ok: true, status: 200, data: { provider: "local", has_gemini: false, has_groq: false, has_github_bank: false, has_github_oauth: false, has_postgres: false, has_video_base: false, tts_voice: "en-US-AndrewMultilingualNeural", quality: "l" } };
+      if (path === "/api/config") return { ok: true, data: { provider: "local", has_gemini: false, has_github_bank: false, has_video_base: false, tts_voice: "en-US-AndrewMultilingualNeural", quality: "l" } };
     }
     const resp = await fetch(path);
     return { ok: resp.ok, status: resp.status, data: await resp.json() };
@@ -19,18 +100,14 @@
 
   async function apiPost(path, body = {}) {
     if (IS_TAURI) {
-      if (path === "/api/generate") return { ok: true, status: 200, data: await tauriInvoke("generate_question") };
-      if (path === "/api/check") {
-        const d = await tauriInvoke("check_answer", { questionId: body.question_id, answer: body.answer });
-        return { ok: !d.locked, status: d.locked ? 409 : 200, data: d };
-      }
-      if (path === "/api/reveal") return { ok: true, status: 200, data: await tauriInvoke("reveal_answer", { questionId: body.question_id }) };
-      if (path === "/api/like") return { ok: true, status: 200, data: await tauriInvoke("toggle_like", { questionId: body.question_id }) };
-      if (path === "/api/report") return { ok: true, status: 200, data: await tauriInvoke("submit_report", { questionId: body.question_id, reason: body.reason, note: body.note || "" }) };
+      if (path === "/api/generate") return { ok: true, data: await tauriInvoke("generate_question") };
+      if (path === "/api/check") return { ok: true, data: await tauriInvoke("check_answer", { questionId: body.question_id, answer: body.answer }) };
+      if (path === "/api/reveal") return { ok: true, data: await tauriInvoke("reveal_answer", { questionId: body.question_id }) };
+      if (path === "/api/report") return { ok: true, data: await tauriInvoke("submit_report", { questionId: body.question_id, reason: body.reason, note: body.note || "" }) };
       if (path === "/api/video") {
         const d = await tauriInvoke("render_video", { questionId: body.question_id });
         const src = window.__TAURI__.core.convertFileSrc ? window.__TAURI__.core.convertFileSrc(d.path) : d.path;
-        return { ok: true, status: 200, data: { video_url: src, cached: d.cached, remote: true } };
+        return { ok: true, data: { video_url: src, cached: d.cached, remote: true } };
       }
     }
     const resp = await fetch(path, {
@@ -41,11 +118,11 @@
     return { ok: resp.ok, status: resp.status, data: await resp.json() };
   }
 
+  // DOM refs
   const feedContainer = document.getElementById("feedContainer");
   const streakNum = document.getElementById("streakNum");
   const solvedTotal = document.getElementById("solvedTotal");
   const interactedTotal = document.getElementById("interactedTotal");
-  const likesTotal = document.getElementById("likesTotal");
   const bankTotal = document.getElementById("bankTotal");
   const heatmapGrid = document.getElementById("heatmapGrid");
   const hmMonths = document.getElementById("hmMonths");
@@ -65,23 +142,16 @@
   const downloadVideoLink = document.getElementById("downloadVideoLink");
 
   const settingsModal = document.getElementById("settingsModal");
-  const reportsModal = document.getElementById("reportsModal");
-  const reportsList = document.getElementById("reportsList");
-  const adminReportsBtn = document.getElementById("adminReportsBtn");
-  const openReportsBadge = document.getElementById("openReportsBadge");
-  const authSlot = document.getElementById("authSlot");
   const statusPills = document.getElementById("statusPills");
   const voiceSelect = document.getElementById("voiceSelect");
   const qualitySelect = document.getElementById("qualitySelect");
   const providerSelect = document.getElementById("providerSelect");
   const geminiKeyInput = document.getElementById("geminiKeyInput");
-  const groqKeyInput = document.getElementById("groqKeyInput");
   const settingsSavedMsg = document.getElementById("settingsSavedMsg");
-  const popularityList = document.getElementById("popularityList");
 
   let mode = "daily";
   let feedItems = [];
-  let randomItem = null;
+  let randomQ = null;
   let todayStr = "";
   let videoUrlCache = {};
 
@@ -101,93 +171,60 @@
     return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
   }
 
-  function renderProgress(data) {
-    const hm = data.heatmap;
-    const lib = data.library;
-    const chapters = data.chapters;
+  function renderProgress() {
+    const hm = buildHeatmap(112);
+    streakNum.textContent = String(hm.streak);
+    solvedTotal.textContent = String(hm.solved_total);
+    interactedTotal.textContent = String(hm.interacted_total);
+    bankTotal.textContent = String(feedItems.length);
 
-    if (hm) {
-      streakNum.textContent = String(hm.streak || 0);
-      solvedTotal.textContent = String(hm.solved_total || 0);
-      interactedTotal.textContent = String(hm.interacted_total || 0);
+    const statusLabel = { solved: "Solved ✓", interacted: "Interacted / locked", none: "No activity" };
+    heatmapGrid.innerHTML = "";
+    hmMonths.innerHTML = "";
 
-      const statusLabel = {
-        solved: "Solved ✓",
-        interacted: "Interacted (not solved)",
-        none: "No activity",
-      };
-      const cells = hm.cells || [];
-      heatmapGrid.innerHTML = "";
-      hmMonths.innerHTML = "";
-
-      let lastMonth = -1;
-      const totalCols = Math.ceil(cells.length / 7);
-      for (let col = 0; col < totalCols; col++) {
-        const sample = cells[col * 7];
-        const sp = document.createElement("span");
-        if (sample) {
-          const m = Number(sample.date.slice(5, 7)) - 1;
-          if (m !== lastMonth) {
-            sp.textContent = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][m];
-            lastMonth = m;
-          }
+    let lastMonth = -1;
+    const totalCols = Math.ceil(hm.cells.length / 7);
+    for (let col = 0; col < totalCols; col++) {
+      const sample = hm.cells[col * 7];
+      const sp = document.createElement("span");
+      if (sample) {
+        const m = Number(sample.date.slice(5, 7)) - 1;
+        if (m !== lastMonth) {
+          sp.textContent = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][m];
+          lastMonth = m;
         }
-        hmMonths.appendChild(sp);
       }
-
-      cells.forEach((c) => {
-        const div = document.createElement("div");
-        div.className = "hm-cell" + (c.status !== "none" ? " " + c.status : "") + (c.date === todayStr ? " today" : "");
-        div.title = `${fmtDate(c.date)}: ${statusLabel[c.status] || c.status}`;
-        heatmapGrid.appendChild(div);
-      });
+      hmMonths.appendChild(sp);
     }
 
-    if (lib) {
-      likesTotal.textContent = String(lib.likes || 0);
-      bankTotal.textContent = String(lib.total || 0);
-    }
+    hm.cells.forEach((c) => {
+      const div = document.createElement("div");
+      div.className = "hm-cell" + (c.status !== "none" ? " " + c.status : "") + (c.date === todayStr ? " today" : "");
+      div.title = `${fmtDate(c.date)}: ${statusLabel[c.status] || c.status}`;
+      heatmapGrid.appendChild(div);
+    });
 
-    if (chapters) {
-      masteryGrid.innerHTML = "";
-      masteryWrap.classList.toggle("hidden", !chapters.length);
-      chapters.forEach((ch) => {
-        const pct = ch.total ? Math.round((ch.solved / ch.total) * 100) : 0;
-        const row = document.createElement("div");
-        row.className = "m-row";
-        row.innerHTML = `
-          <div class="m-meta">
-            <span class="m-name">${esc(ch.chapter)}</span>
-            <span class="m-num">${ch.solved}/${ch.total}</span>
-          </div>
-          <div class="m-track"><div class="m-fill" style="width:${pct}%"></div></div>
-        `;
-        masteryGrid.appendChild(row);
-      });
-    }
-
-    if (data.popularity) renderPopularity(data.popularity);
-  }
-
-  function renderPopularity(pop) {
-    popularityList.innerHTML = "";
-    if (!pop || !pop.length) {
-      popularityList.innerHTML = `<span class="pop-tag">Like any question to boost its topic!</span>`;
-      return;
-    }
-    pop.forEach((p) => {
-      const el = document.createElement("span");
-      el.className = "pop-tag";
-      el.title = p.reason || "";
-      el.textContent = `${p.topic_key}: ${p.weight} (${p.reason || p.likes + "♥"})`;
-      popularityList.appendChild(el);
+    masteryGrid.innerHTML = "";
+    masteryWrap.classList.toggle("hidden", !hm.chapters.length);
+    hm.chapters.forEach((ch) => {
+      const pct = ch.total ? Math.round((ch.solved / ch.total) * 100) : 0;
+      const row = document.createElement("div");
+      row.className = "m-row";
+      row.innerHTML = `
+        <div class="m-meta">
+          <span class="m-name">${esc(ch.chapter)}</span>
+          <span class="m-num">${ch.solved}/${ch.total}</span>
+        </div>
+        <div class="m-track"><div class="m-fill" style="width:${pct}%"></div></div>
+      `;
+      masteryGrid.appendChild(row);
     });
   }
 
-  async function openVideoModal(q) {
+  async function openVideoModal(q, answerDisplay) {
     videoModal.classList.remove("hidden");
     videoTitle.textContent = q.title || "Solving Video";
-    modalAnswerChip.textContent = q.answer_display ? `Answer: ${q.answer_display}` : "Solving Video";
+    modalAnswerChip.textContent = answerDisplay ? `Answer: ${answerDisplay}` : "Solving Video";
     videoError.classList.add("hidden");
 
     const cached = videoUrlCache[q.id];
@@ -233,13 +270,25 @@
     solutionVideo.pause();
   }
 
-  function renderCard(item, opts = {}) {
-    const q = item.question;
-    const act = item.activity;
+  function shareWordle(q, act) {
+    const hm = buildHeatmap(112);
+    const tile = act.solved ? "🟩" : "🟨";
+    const status = act.solved ? "Solved" : "Unlocked";
+    const text = `Mathle · ${fmtDate(q.created_date || q.date)}\n${tile} ${status} · Streak: ${hm.streak}d\n${q.title} (${q.chapter})`;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).catch(() => {});
+    }
+    return text;
+  }
+
+  function renderCard(q, opts = {}) {
+    const act = getAct(q);
     const genIso = q.created_date || q.date || todayStr;
     const isToday = q.date === todayStr;
     const locked = Boolean(act.revealed && !act.solved);
     const solved = Boolean(act.solved);
+    const topics = Array.isArray(q.topics) && q.topics.length ? q.topics : [q.chapter];
+    const topicPills = topics.map((tp, i) => `<span class="pill ${i === 0 ? "rose" : "verified"}">${esc(tp)}</span>`).join("");
 
     const card = document.createElement("article");
     card.className = "post-card" + (isToday || opts.featured ? " featured" : "");
@@ -252,9 +301,9 @@
 
     let interactionHtml = "";
     if (solved) {
-      interactionHtml = `<div class="banner ok"><b>Solved!</b> Answer: <b>${esc(q.answer_display || "")}</b> — outer emerald ring updated.</div>`;
+      interactionHtml = `<div class="banner ok"><b>Solved!</b> Answer: <b>${esc(act.answer_display || "")}</b> — marked green on your streak.</div>`;
     } else if (locked) {
-      interactionHtml = `<div class="banner locked"><b>Locked.</b> You clicked <i>Show Answer</i> (Answer: <b>${esc(q.answer_display || "")}</b>). It cannot be answered again — marked gold in your progress.</div>`;
+      interactionHtml = `<div class="banner locked"><b>Locked.</b> You clicked <i>Show Answer</i> (Answer: <b>${esc(act.answer_display || "")}</b>). Cannot be answered again — marked gold on your streak.</div>`;
     } else {
       interactionHtml = `
         <div class="action-row">
@@ -269,9 +318,6 @@
       `;
     }
 
-    const topics = Array.isArray(q.topics) && q.topics.length ? q.topics : [q.chapter];
-    const topicPills = topics.map((tp, i) => `<span class="pill ${i === 0 ? "rose" : "verified"}">${esc(tp)}</span>`).join("");
-
     card.innerHTML = `
       <div class="post-head">
         ${topicPills}
@@ -285,11 +331,7 @@
       <div class="question-text">${esc(q.question)}</div>
       ${interactionHtml}
       <div class="social-bar">
-        <button class="soc-btn js-like-btn ${act.liked ? "liked" : ""}">
-          <span>${act.liked ? "♥" : "♡"}</span>
-          <span>${q.likes || 0}</span>
-          <span>${act.liked ? "Liked" : "Like"}</span>
-        </button>
+        ${(solved || locked) ? `<button class="soc-btn js-share-btn">Share 🟩</button>` : ""}
         <button class="soc-btn report js-report-toggle">⚑ Report</button>
         ${(solved || locked) ? `<button class="soc-btn video js-watch-btn">▶ Watch Manim Video</button>` : ""}
       </div>
@@ -303,10 +345,10 @@
         <input type="text" class="js-rep-note" placeholder="Optional note explaining what looks wrong…" />
         <div style="display:flex;gap:8px;justify-content:flex-end;">
           <button type="button" class="ghost-btn js-rep-cancel">Cancel</button>
-          <button type="submit" class="btn secondary" style="padding:7px 14px;font-size:0.82rem;">Send Report</button>
+          <button type="submit" class="btn secondary" style="padding:7px 14px;font-size:0.82rem;">Send to GitHub Issues</button>
         </div>
       </form>
-      <div class="banner ok hidden js-rep-done">Report sent! <b>@dweep-js</b> can review and fix it.</div>
+      <div class="banner ok hidden js-rep-done">Report filed for <b>@dweep-js</b>!</div>
     `;
 
     const typeBtn = card.querySelector(".js-type-btn");
@@ -322,21 +364,15 @@
         e.preventDefault();
         const ans = input.value.trim();
         if (!ans) return input.focus();
-        const { status, data } = await apiPost("/api/check", { question_id: q.id, answer: ans });
-        renderProgress(data);
-        if (status === 409 || data.locked) {
-          item.activity = data.activity;
-          item.question.answer_display = data.expected;
-          renderView();
-          return;
-        }
+        const { data } = await apiPost("/api/check", { question_id: q.id, answer: ans });
         if (data.correct) {
-          item.activity = data.activity;
-          item.question.answer_display = data.expected;
+          setAct(q, { solved: true, attempted: true, typed_answer: ans, answer_display: data.expected });
+          renderProgress();
           renderView();
-          openVideoModal(item.question);
+          openVideoModal(q, data.expected);
         } else {
-          item.activity = data.activity;
+          setAct(q, { attempted: true, typed_answer: ans });
+          renderProgress();
           banner.className = "banner err";
           banner.innerHTML = `Not quite (<b>${esc(ans)}</b>). Try again — or click <i>Show Answer</i> (permanently locks it and plays the video).`;
           banner.classList.remove("hidden");
@@ -348,33 +384,29 @@
     if (showBtn) {
       showBtn.addEventListener("click", async () => {
         const { data } = await apiPost("/api/reveal", { question_id: q.id });
-        item.activity = data.activity;
-        item.question.answer_display = data.answer_display;
-        renderProgress(data);
+        setAct(q, { revealed: true, answer_display: data.answer_display });
+        renderProgress();
         renderView();
-        openVideoModal(item.question);
+        openVideoModal(q, data.answer_display);
+      });
+    }
+
+    const shareBtn = card.querySelector(".js-share-btn");
+    if (shareBtn) {
+      shareBtn.addEventListener("click", () => {
+        shareWordle(q, act);
+        shareBtn.textContent = "Copied ✓";
+        setTimeout(() => { shareBtn.textContent = "Share 🟩"; }, 1800);
       });
     }
 
     const watchBtn = card.querySelector(".js-watch-btn");
-    if (watchBtn) watchBtn.addEventListener("click", () => openVideoModal(q));
-
-    card.querySelector(".js-like-btn").addEventListener("click", async () => {
-      const { data } = await apiPost("/api/like", { question_id: q.id });
-      item.activity = data.activity;
-      item.question.likes = data.likes;
-      renderProgress(data);
-      renderView();
-    });
+    if (watchBtn) watchBtn.addEventListener("click", () => openVideoModal(q, act.answer_display));
 
     const repForm = card.querySelector(".js-report-form");
     const repDone = card.querySelector(".js-rep-done");
-    card.querySelector(".js-report-toggle").addEventListener("click", () => {
-      repForm.classList.toggle("hidden");
-    });
-    card.querySelector(".js-rep-cancel").addEventListener("click", () => {
-      repForm.classList.add("hidden");
-    });
+    card.querySelector(".js-report-toggle").addEventListener("click", () => repForm.classList.toggle("hidden"));
+    card.querySelector(".js-rep-cancel").addEventListener("click", () => repForm.classList.add("hidden"));
     repForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const reason = card.querySelector(".js-rep-reason").value;
@@ -383,7 +415,6 @@
       if (ok) {
         repForm.classList.add("hidden");
         repDone.classList.remove("hidden");
-        loadAuth();
       }
     });
 
@@ -394,15 +425,15 @@
     tabDailyBtn.classList.toggle("active", mode === "daily");
     tabRandomBtn.classList.toggle("active", mode === "random");
     feedContainer.innerHTML = "";
-    if (mode === "random" && randomItem) {
-      feedContainer.appendChild(renderCard(randomItem, { isRandom: true, featured: true }));
+    if (mode === "random" && randomQ) {
+      feedContainer.appendChild(renderCard(randomQ, { isRandom: true, featured: true }));
       const row = document.createElement("div");
       row.className = "next-random-row";
-      row.innerHTML = `<button class="ghost-btn">Pick Another Random Unsolved Question ↻</button>`;
-      row.querySelector("button").addEventListener("click", () => loadRandomUnsolved(randomItem.question.id));
+      row.innerHTML = `<button class="ghost-btn">Pick Another Random Unsolved Puzzle ↻</button>`;
+      row.querySelector("button").addEventListener("click", () => loadRandomUnsolved(randomQ.id));
       feedContainer.appendChild(row);
     } else {
-      feedItems.forEach((item) => feedContainer.appendChild(renderCard(item)));
+      feedItems.forEach((it) => feedContainer.appendChild(renderCard(it.question)));
     }
   }
 
@@ -411,10 +442,10 @@
       const { data } = await apiGet("/api/feed");
       todayStr = data.today;
       feedItems = data.items || [];
-      renderProgress(data);
+      renderProgress();
       renderView();
     } catch (err) {
-      feedContainer.innerHTML = `<div class="loading-card">Failed to load feed: ${esc(err.message)}</div>`;
+      feedContainer.innerHTML = `<div class="loading-card">Failed to load Mathle: ${esc(err.message)}</div>`;
     }
   }
 
@@ -422,19 +453,19 @@
     mode = "random";
     tabDailyBtn.classList.remove("active");
     tabRandomBtn.classList.add("active");
-    feedContainer.innerHTML = `<div class="loading-card">Picking an unsolved question from your bank…</div>`;
-    const url = "/api/random-unsolved" + (excludeId ? "?exclude=" + encodeURIComponent(excludeId) : "");
-    const { data } = await apiGet(url);
-    randomItem = data;
-    renderProgress(data);
+    feedContainer.innerHTML = `<div class="loading-card">Picking an unsolved puzzle…</div>`;
+    const skipIds = Object.keys(localState).filter((id) => localState[id].solved || localState[id].revealed);
+    const params = new URLSearchParams();
+    if (excludeId) params.set("exclude", excludeId);
+    if (skipIds.length) params.set("skip", skipIds.join(","));
+    const { data } = await apiGet("/api/random-unsolved?" + params.toString());
+    randomQ = data.question;
+    renderProgress();
     renderView();
   }
 
-  tabDailyBtn.addEventListener("click", () => {
-    mode = "daily";
-    loadFeed();
-  });
-  tabRandomBtn.addEventListener("click", () => loadRandomUnsolved(randomItem ? randomItem.question.id : ""));
+  tabDailyBtn.addEventListener("click", () => { mode = "daily"; loadFeed(); });
+  tabRandomBtn.addEventListener("click", () => loadRandomUnsolved(randomQ ? randomQ.id : ""));
 
   generateDbBtn.addEventListener("click", async () => {
     const orig = generateDbBtn.textContent;
@@ -442,9 +473,9 @@
     generateDbBtn.disabled = true;
     try {
       const { data } = await apiPost("/api/generate");
-      renderProgress(data);
-      randomItem = data;
+      randomQ = data.question;
       mode = "random";
+      renderProgress();
       renderView();
     } finally {
       generateDbBtn.textContent = orig;
@@ -458,17 +489,14 @@
   async function openSettings() {
     settingsSavedMsg.textContent = "";
     geminiKeyInput.value = "";
-    groqKeyInput.value = "";
     const { data: cfg } = await apiGet("/api/config");
     voiceSelect.value = cfg.tts_voice || "en-US-AndrewMultilingualNeural";
     qualitySelect.value = cfg.quality || "l";
     providerSelect.value = cfg.provider || "auto";
     geminiKeyInput.placeholder = cfg.has_gemini ? "Saved ✓ (leave blank to keep)" : "Free key from aistudio.google.com";
-    groqKeyInput.placeholder = cfg.has_groq ? "Saved ✓ (leave blank to keep)" : "Free key from console.groq.com";
     statusPills.innerHTML = `
+      <span class="pop-tag">No Accounts · Wordle Mode</span>
       <span class="pop-tag">${cfg.has_github_bank ? "✓ GitHub Bank" : "Local Bank"}</span>
-      <span class="pop-tag">${cfg.has_github_oauth ? "✓ GitHub Auth" : "Auth Unset"}</span>
-      <span class="pop-tag">${cfg.has_postgres ? "✓ Postgres" : "SQLite Local"}</span>
       <span class="pop-tag">${cfg.has_video_base ? "✓ Video CDN" : "Local Manim"}</span>
     `;
     settingsModal.classList.remove("hidden");
@@ -479,122 +507,25 @@
   settingsModal.addEventListener("click", (e) => { if (e.target === settingsModal) settingsModal.classList.add("hidden"); });
 
   document.getElementById("saveSettingsBtn").addEventListener("click", async () => {
-    const payload = {
-      tts_voice: voiceSelect.value,
-      quality: qualitySelect.value,
-      provider: providerSelect.value,
-    };
+    const payload = { tts_voice: voiceSelect.value, quality: qualitySelect.value, provider: providerSelect.value };
     if (geminiKeyInput.value.trim()) payload.gemini_api_key = geminiKeyInput.value.trim();
-    if (groqKeyInput.value.trim()) payload.groq_api_key = groqKeyInput.value.trim();
-    const resp = await fetch("/api/config", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    if (resp.ok) {
+    const { ok } = await apiPost("/api/config", payload);
+    if (ok) {
       videoUrlCache = {};
       settingsSavedMsg.textContent = "Saved!";
     }
   });
 
-  async function loadAuth() {
-    try {
-      const { data } = await apiGet("/api/auth/me");
-      if (data.user) {
-        authSlot.innerHTML = `
-          <div class="auth-chip">
-            ${data.user.avatar_url ? `<img src="${esc(data.user.avatar_url)}" alt="" />` : ""}
-            <span>@${esc(data.user.login)}</span>
-            <a href="/api/auth/logout">Sign out</a>
-          </div>
-        `;
-        if (data.user.is_admin) {
-          adminReportsBtn.classList.remove("hidden");
-          openReportsBadge.textContent = String(data.open_reports || 0);
-        } else {
-          adminReportsBtn.classList.add("hidden");
-        }
-      } else {
-        adminReportsBtn.classList.add("hidden");
-        authSlot.innerHTML = data.oauth_configured
-          ? `<a class="ghost-btn" href="/api/auth/login">Sign in with GitHub</a>`
-          : `<button class="ghost-btn" id="oauthHintBtn" title="Set GITHUB_CLIENT_ID & GITHUB_CLIENT_SECRET in Vercel">GitHub Login</button>`;
-        const hb = document.getElementById("oauthHintBtn");
-        if (hb) hb.addEventListener("click", () => alert("Set GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, and SESSION_SECRET in Vercel Environment Variables to enable GitHub Login (only @dweep-js can view & fix reports)."));
-      }
-    } catch (_) {}
-  }
-
-  function renderReports(reports) {
-    reportsList.innerHTML = "";
-    if (!reports || !reports.length) {
-      reportsList.innerHTML = `<div style="font-size:0.86rem;color:var(--muted);">No reports yet — everything looks clean!</div>`;
-      return;
-    }
-    reports.forEach((r) => {
-      const card = document.createElement("div");
-      card.className = "rep-card" + (r.status === "resolved" ? " resolved" : "");
-      card.innerHTML = `
-        <div class="rep-meta">
-          <span class="rep-reason">${esc(r.reason)} · ${esc(r.status.toUpperCase())}</span>
-          <span>by @${esc(r.reporter)} · ${esc((r.created_at || "").replace("T", " "))}</span>
-        </div>
-        <div style="font-size:0.86rem;color:var(--text);"><b>${esc(r.title || r.question_id)}</b>: ${esc(r.question || "")}</div>
-        ${r.note ? `<div style="font-size:0.82rem;color:var(--rose);">Note: ${esc(r.note)}</div>` : ""}
-        <div class="rep-edit">
-          <input class="js-fix-q" type="text" value="${esc(r.question || "")}" placeholder="Edit question text" />
-          <input class="js-fix-a" type="text" value="${esc(r.answer_display || "")}" placeholder="Answer" />
-        </div>
-        <div style="display:flex;justify-content:flex-end;gap:8px;">
-          <button class="btn accent js-fix-save" style="padding:6px 14px;font-size:0.8rem;">${r.status === "resolved" ? "Update Fix" : "Save Fix & Resolve"}</button>
-        </div>
-      `;
-      card.querySelector(".js-fix-save").addEventListener("click", async () => {
-        const resp = await fetch("/api/reports/fix", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            report_id: r.id,
-            question_id: r.question_id,
-            question: card.querySelector(".js-fix-q").value,
-            answer_display: card.querySelector(".js-fix-a").value,
-          }),
-        });
-        if (resp.ok) {
-          const data = await resp.json();
-          renderReports(data.reports);
-          loadAuth();
-          loadFeed();
-        }
-      });
-      reportsList.appendChild(card);
-    });
-  }
-
-  adminReportsBtn.addEventListener("click", async () => {
-    const resp = await fetch("/api/reports");
-    if (!resp.ok) return;
-    const data = await resp.json();
-    renderReports(data.reports);
-    reportsModal.classList.remove("hidden");
-  });
-  document.getElementById("closeReportsBtn").addEventListener("click", () => reportsModal.classList.add("hidden"));
-  reportsModal.addEventListener("click", (e) => { if (e.target === reportsModal) reportsModal.classList.add("hidden"); });
-
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       closeVideo();
       settingsModal.classList.add("hidden");
-      reportsModal.classList.add("hidden");
     }
   });
 
   if (!IS_TAURI && "serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("/sw.js").catch(() => {});
-    });
+    window.addEventListener("load", () => { navigator.serviceWorker.register("/sw.js").catch(() => {}); });
   }
 
-  loadAuth();
   loadFeed();
 })();

@@ -16,7 +16,7 @@
   <div class="ambient ambient-iris" aria-hidden="true"></div>
 
   <div class="shell">
-    <!-- Header -->
+    <!-- Minimal Wordle-style Header (no login, no accounts!) -->
     <header class="topbar">
       <div class="brand">
         <svg class="brand-logo" viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">
@@ -34,21 +34,17 @@
         </svg>
         <div>
           <div class="brand-title">Mathle</div>
-          <div class="brand-sub">Rosé Pine · Class 11 ISC</div>
+          <div class="brand-sub">One visual math puzzle a day</div>
         </div>
       </div>
 
       <div class="top-right">
-        <div class="streak-chip" title="Consecutive solved days">
+        <div class="streak-chip" title="Your local solved streak">
           <span class="dot-green"></span>
           <strong id="streakNum">0</strong>
           <span>day streak</span>
         </div>
-        <button id="adminReportsBtn" class="ghost-btn report-admin-btn hidden" title="Admin Reports (dweep-js only)">
-          ⚑ Reports <span id="openReportsBadge">0</span>
-        </button>
-        <div id="authSlot"></div>
-        <button id="settingsBtn" class="icon-btn" title="API Key, Voice & Sync Status" aria-label="Settings">
+        <button id="settingsBtn" class="icon-btn" title="Voice & API Settings" aria-label="Settings">
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"/>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 .99-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51.99H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
@@ -57,17 +53,16 @@
       </div>
     </header>
 
-    <!-- GitHub-Style Rosé Pine Contribution Heatmap -->
+    <!-- GitHub-Style Rosé Pine Contribution Heatmap (stored locally like Wordle!) -->
     <section class="progress-card" aria-label="Your progress">
       <div class="hm-head">
         <div>
-          <span class="hm-title">Contribution Graph</span>
-          <span class="hm-sub">16 weeks</span>
+          <span class="hm-title">Your Streak</span>
+          <span class="hm-sub">16 weeks · saved on device</span>
         </div>
         <div class="hm-stats">
           <span class="stat-item"><i class="sq solved"></i><strong id="solvedTotal">0</strong> solved</span>
           <span class="stat-item"><i class="sq interacted"></i><strong id="interactedTotal">0</strong> interacted</span>
-          <span class="stat-item"><strong id="likesTotal">0</strong> ♥</span>
           <span class="stat-item lib-pill"><strong id="bankTotal">0</strong> in bank</span>
         </div>
       </div>
@@ -88,7 +83,6 @@
         <span><i class="sq solved"></i> Solved</span>
       </div>
 
-      <!-- Chapter Mastery Bars -->
       <div class="mastery-wrap" id="masteryWrap">
         <div class="mastery-head">Chapter Mastery</div>
         <div class="mastery-grid" id="masteryGrid"></div>
@@ -96,7 +90,7 @@
     </section>
 
     <!-- Feed Toolbar -->
-    <nav class="feed-toolbar" aria-label="Feed mode">
+    <nav class="feed-toolbar" aria-label="Mode">
       <div class="segmented">
         <button id="tabDailyBtn" class="seg-btn active">Daily Feed</button>
         <button id="tabRandomBtn" class="seg-btn">
@@ -104,18 +98,18 @@
           Random Unsolved
         </button>
       </div>
-      <button id="generateDbBtn" class="ghost-btn accent-outline" title="Generate a fresh verified question into your Question Bank">
-        + Add to Bank
+      <button id="generateDbBtn" class="ghost-btn accent-outline" title="Generate a fresh verified question">
+        + New Puzzle
       </button>
     </nav>
 
     <!-- Feed Cards -->
     <main id="feedContainer" class="feed-list">
-      <div class="loading-card">Loading today's verified question…</div>
+      <div class="loading-card">Loading today's Mathle…</div>
     </main>
   </div>
 
-  <!-- Manim + Neural TTS Cinema Modal -->
+  <!-- Manim + Neural TTS Video Modal -->
   <div id="videoModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="video-sheet">
       <div class="modal-head">
@@ -143,28 +137,12 @@
     </div>
   </div>
 
-  <!-- Admin Reports Modal (STRICTLY dweep-js only!) -->
-  <div id="reportsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="settings-sheet" style="width:min(760px, 100%);">
-      <div class="modal-head">
-        <div>
-          <div class="modal-kicker">Admin · @dweep-js</div>
-          <h2>Reported Questions</h2>
-        </div>
-        <button id="closeReportsBtn" class="icon-btn" aria-label="Close reports">
-          <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg>
-        </button>
-      </div>
-      <div id="reportsList" class="reports-list"></div>
-    </div>
-  </div>
-
-  <!-- Settings Modal -->
+  <!-- Minimal Settings Modal -->
   <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="settings-sheet">
       <div class="modal-head">
         <div>
-          <div class="modal-kicker">API, Voice &amp; Storage</div>
+          <div class="modal-kicker">Voice &amp; Generator</div>
           <h2>Settings</h2>
         </div>
         <button id="closeSettingsBtn" class="icon-btn" aria-label="Close settings">
@@ -194,29 +172,19 @@
       </label>
 
       <label class="field">
-        <span>Question Engine <small>(every output passes verify_solvable)</small></span>
+        <span>Question Engine <small>(verified solvable)</small></span>
         <select id="providerSelect">
-          <option value="auto">Auto (Gemini/Groq key if set, else built-in ISC API)</option>
-          <option value="local">Built-in Free ISC Generator (no key)</option>
+          <option value="auto">Auto (Gemini/Groq key if set, else built-in)</option>
+          <option value="local">Built-in Free Generator (no key)</option>
           <option value="gemini">Google Gemini Free API</option>
           <option value="groq">Groq Free API</option>
         </select>
       </label>
 
       <label class="field">
-        <span>Gemini Free API Key <small>(no credit card · aistudio.google.com)</small></span>
+        <span>Optional Gemini Free Key <small>(local only)</small></span>
         <input id="geminiKeyInput" type="password" placeholder="Leave blank to keep existing" />
       </label>
-
-      <label class="field">
-        <span>Groq Free API Key <small>(no credit card · console.groq.com)</small></span>
-        <input id="groqKeyInput" type="password" placeholder="Leave blank to keep existing" />
-      </label>
-
-      <div class="pop-box">
-        <div class="pop-title">Like Algorithm Scores (drives future daily picks)</div>
-        <div id="popularityList" class="pop-list"></div>
-      </div>
 
       <div class="settings-actions">
         <span id="settingsSavedMsg" class="saved-msg"></span>

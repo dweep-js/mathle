@@ -1,21 +1,29 @@
 (function () {
-  // Dual-mode transport: native Rust/Tauri IPC in desktop app, fetch() on Vercel/PWA!
+  // Dual-mode transport: native Rust/Tauri IPC in desktop app, fetch() on Vercel/PWA
   const IS_TAURI = Boolean(window.__TAURI__ && window.__TAURI__.core && window.__TAURI__.core.invoke);
   const tauriInvoke = IS_TAURI ? window.__TAURI__.core.invoke : null;
 
-  // Wordle-style local progress store (no accounts, no login, no likes!)
+  // Local Wordle-style progress store (no accounts, no login, no likes)
   const STORE_KEY = "mathle-progress-v1";
-  function loadLocal() {
+  const PREFS_KEY = "mathle-prefs-v1";
+
+  function loadJson(key, fallback) {
     try {
-      return JSON.parse(localStorage.getItem(STORE_KEY) || "{}") || {};
+      return JSON.parse(localStorage.getItem(key) || "null") || fallback;
     } catch (_) {
-      return {};
+      return fallback;
     }
   }
-  function saveLocal(map) {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(map)); } catch (_) {}
+  function saveJson(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
   }
-  let localState = loadLocal(); // { [question_id]: { date, chapter, status, solved, revealed, attempted, typed_answer, answer_display } }
+
+  let localState = loadJson(STORE_KEY, {});
+  let prefs = Object.assign(
+    { videoBg: "black", voiceEnabled: true, voiceURI: "", voiceRate: 1.0 },
+    loadJson(PREFS_KEY, {})
+  );
+  function savePrefs() { saveJson(PREFS_KEY, prefs); }
 
   function getAct(q) {
     const cur = localState[q.id];
@@ -28,7 +36,7 @@
     const next = Object.assign({}, prev, patch, { date: q.created_date || q.date || todayStr, chapter: q.chapter });
     next.status = next.solved ? "solved" : (next.revealed || next.attempted ? "interacted" : "none");
     localState[q.id] = next;
-    saveLocal(localState);
+    saveJson(STORE_KEY, localState);
     return next;
   }
 
@@ -92,7 +100,6 @@
         const u = new URL(path, "http://local");
         return { ok: true, data: await tauriInvoke("get_random_unsolved", { exclude: u.searchParams.get("exclude") }) };
       }
-      if (path === "/api/config") return { ok: true, data: { provider: "local", has_gemini: false, has_github_bank: false, has_video_base: false, tts_voice: "en-US-AndrewMultilingualNeural", quality: "l" } };
     }
     const resp = await fetch(path);
     return { ok: resp.ok, status: resp.status, data: await resp.json() };
@@ -100,15 +107,9 @@
 
   async function apiPost(path, body = {}) {
     if (IS_TAURI) {
-      if (path === "/api/generate") return { ok: true, data: await tauriInvoke("generate_question") };
       if (path === "/api/check") return { ok: true, data: await tauriInvoke("check_answer", { questionId: body.question_id, answer: body.answer }) };
       if (path === "/api/reveal") return { ok: true, data: await tauriInvoke("reveal_answer", { questionId: body.question_id }) };
       if (path === "/api/report") return { ok: true, data: await tauriInvoke("submit_report", { questionId: body.question_id, reason: body.reason, note: body.note || "" }) };
-      if (path === "/api/video") {
-        const d = await tauriInvoke("render_video", { questionId: body.question_id });
-        const src = window.__TAURI__.core.convertFileSrc ? window.__TAURI__.core.convertFileSrc(d.path) : d.path;
-        return { ok: true, data: { video_url: src, cached: d.cached, remote: true } };
-      }
     }
     const resp = await fetch(path, {
       method: "POST",
@@ -118,95 +119,80 @@
     return { ok: resp.ok, status: resp.status, data: await resp.json() };
   }
 
-  // DOM refs
+  const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fmtDate = (iso) => {
+    if (!iso) return "";
+    const parts = String(iso).slice(0, 10).split("-");
+    if (parts.length !== 3) return iso;
+    const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    return d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+  };
+
+  let mode = "daily";
+  let todayStr = new Date().toISOString().slice(0, 10);
+  let feedItems = [];
+  let randomQ = null;
+
   const feedContainer = document.getElementById("feedContainer");
   const streakNum = document.getElementById("streakNum");
-  const solvedTotal = document.getElementById("solvedTotal");
-  const interactedTotal = document.getElementById("interactedTotal");
-  const bankTotal = document.getElementById("bankTotal");
+  const solvedTotalEl = document.getElementById("solvedTotal");
+  const interactedTotalEl = document.getElementById("interactedTotal");
+  const bankTotalEl = document.getElementById("bankTotal");
   const heatmapGrid = document.getElementById("heatmapGrid");
   const hmMonths = document.getElementById("hmMonths");
   const masteryGrid = document.getElementById("masteryGrid");
   const masteryWrap = document.getElementById("masteryWrap");
   const tabDailyBtn = document.getElementById("tabDailyBtn");
   const tabRandomBtn = document.getElementById("tabRandomBtn");
-  const generateDbBtn = document.getElementById("generateDbBtn");
 
-  const videoModal = document.getElementById("videoModal");
-  const videoTitle = document.getElementById("videoTitle");
-  const videoStatusTag = document.getElementById("videoStatusTag");
-  const videoLoader = document.getElementById("videoLoader");
-  const videoError = document.getElementById("videoError");
-  const solutionVideo = document.getElementById("solutionVideo");
-  const modalAnswerChip = document.getElementById("modalAnswerChip");
-  const downloadVideoLink = document.getElementById("downloadVideoLink");
-
+  // Settings DOM (ONLY Voice & Video Background)
   const settingsModal = document.getElementById("settingsModal");
-  const statusPills = document.getElementById("statusPills");
+  const bgBlackBtn = document.getElementById("bgBlackBtn");
+  const bgWhiteBtn = document.getElementById("bgWhiteBtn");
+  const voiceEnabledInput = document.getElementById("voiceEnabledInput");
   const voiceSelect = document.getElementById("voiceSelect");
-  const qualitySelect = document.getElementById("qualitySelect");
-  const providerSelect = document.getElementById("providerSelect");
-  const geminiKeyInput = document.getElementById("geminiKeyInput");
+  const voiceRateSelect = document.getElementById("voiceRateSelect");
   const settingsSavedMsg = document.getElementById("settingsSavedMsg");
-
-  let mode = "daily";
-  let feedItems = [];
-  let randomQ = null;
-  let todayStr = "";
-  let videoUrlCache = {};
-
-  function esc(str) {
-    return String(str || "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
-
-  function fmtDate(iso) {
-    if (!iso) return "";
-    const parts = iso.slice(0, 10).split("-");
-    if (parts.length !== 3) return iso;
-    const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-    return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-  }
+  let draftBg = prefs.videoBg;
 
   function renderProgress() {
     const hm = buildHeatmap(112);
-    streakNum.textContent = String(hm.streak);
-    solvedTotal.textContent = String(hm.solved_total);
-    interactedTotal.textContent = String(hm.interacted_total);
-    bankTotal.textContent = String(feedItems.length);
+    streakNum.textContent = hm.streak;
+    solvedTotalEl.textContent = hm.solved_total;
+    interactedTotalEl.textContent = hm.interacted_total;
+    bankTotalEl.textContent = feedItems.length || 0;
 
-    const statusLabel = { solved: "Solved ✓", interacted: "Interacted / locked", none: "No activity" };
     heatmapGrid.innerHTML = "";
     hmMonths.innerHTML = "";
-
+    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     let lastMonth = -1;
-    const totalCols = Math.ceil(hm.cells.length / 7);
-    for (let col = 0; col < totalCols; col++) {
+    const cols = Math.ceil(hm.cells.length / 7);
+    for (let col = 0; col < cols; col++) {
       const sample = hm.cells[col * 7];
-      const sp = document.createElement("span");
+      const lbl = document.createElement("span");
       if (sample) {
-        const m = Number(sample.date.slice(5, 7)) - 1;
-        if (m !== lastMonth) {
-          sp.textContent = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][m];
-          lastMonth = m;
-        }
+        const m = Number(sample.date.split("-")[1]) - 1;
+        if (m !== lastMonth) { lbl.textContent = monthNames[m]; lastMonth = m; }
       }
-      hmMonths.appendChild(sp);
+      hmMonths.appendChild(lbl);
     }
 
     hm.cells.forEach((c) => {
-      const div = document.createElement("div");
-      div.className = "hm-cell" + (c.status !== "none" ? " " + c.status : "") + (c.date === todayStr ? " today" : "");
-      div.title = `${fmtDate(c.date)}: ${statusLabel[c.status] || c.status}`;
-      heatmapGrid.appendChild(div);
+      const el = document.createElement("div");
+      el.className = "hm-cell" + (c.status !== "none" ? ` ${c.status}` : "") + (c.date === todayStr ? " today" : "");
+      const label = c.status === "solved" ? "Solved" : (c.status === "interacted" ? "Interacted / unlocked" : "No activity");
+      el.title = `${fmtDate(c.date)} — ${label}`;
+      heatmapGrid.appendChild(el);
     });
 
+    const chapters = hm.chapters || [];
+    if (!chapters.length) {
+      masteryWrap.classList.add("hidden");
+      return;
+    }
+    masteryWrap.classList.remove("hidden");
     masteryGrid.innerHTML = "";
-    masteryWrap.classList.toggle("hidden", !hm.chapters.length);
-    hm.chapters.forEach((ch) => {
+    chapters.slice(0, 6).forEach((ch) => {
       const pct = ch.total ? Math.round((ch.solved / ch.total) * 100) : 0;
       const row = document.createElement("div");
       row.className = "m-row";
@@ -221,75 +207,14 @@
     });
   }
 
-  async function openVideoModal(q, answerDisplay, opts = {}) {
-    const checkOnly = Boolean(opts.checkOnly);
-    videoModal.classList.remove("hidden");
-    videoTitle.textContent = q.title || "Solving Video";
-    modalAnswerChip.textContent = answerDisplay ? `Answer: ${answerDisplay}` : "Solving Video";
-    videoError.classList.add("hidden");
-
-    const cached = videoUrlCache[q.id];
-    if (cached) {
-      videoLoader.classList.add("hidden");
-      solutionVideo.src = cached;
-      solutionVideo.classList.remove("hidden");
-      downloadVideoLink.href = cached;
-      downloadVideoLink.classList.remove("hidden");
-      videoStatusTag.textContent = "Manim + Neural TTS · Ready";
-      solutionVideo.play().catch(() => {});
-      return;
-    }
-
-    solutionVideo.classList.add("hidden");
-    solutionVideo.pause();
-    downloadVideoLink.classList.add("hidden");
-    videoLoader.classList.remove("hidden");
-    videoStatusTag.textContent = checkOnly ? "Checking for video…" : "Rendering Manim + Neural TTS…";
-
-    try {
-      const { ok, data } = await apiPost("/api/video", { question_id: q.id, check_only: checkOnly });
-      if (!ok) throw new Error(data.error || "Video render failed");
-      if (data.status === "rendering") {
-        videoLoader.classList.add("hidden");
-        const stepRows = (data.steps || [])
-          .map((s, i) => `<div style="padding:8px 11px;border-radius:8px;background:#1f1d2e;border:1px solid rgba(235,188,186,.16);margin-top:6px;">
-            <div style="color:#f6c177;font-family:var(--font-math);font-size:1rem;">${i + 1}. ${esc(s.eq || "")}</div>
-            <div style="color:#908caa;font-size:0.84rem;margin-top:3px;">${esc(s.say || "")}</div>
-          </div>`)
-          .join("");
-        videoError.innerHTML = `<div style="color:var(--rose);font-weight:600;font-size:0.94rem;margin-bottom:8px;">${esc(data.message || "Rendering video...")}</div>${stepRows}<div style="margin-top:12px;"><button type="button" class="ghost-btn js-retry-vid">Check Video Again</button></div>`;
-        videoError.style.color = "var(--text)";
-        videoError.classList.remove("hidden");
-        const rv = videoError.querySelector(".js-retry-vid");
-        if (rv) rv.addEventListener("click", () => {
-          rv.disabled = true;
-          rv.textContent = "Checking…";
-          delete videoUrlCache[q.id];
-          openVideoModal(q, answerDisplay, { checkOnly: true });
-        });
-        videoStatusTag.textContent = data.triggered ? "Rendering (~1–2 min)" : "Step-by-Step Solution";
-        return;
-      }
-      const url = data.video_url + (data.remote ? "" : "?v=" + Date.now());
-      videoUrlCache[q.id] = url;
-      videoLoader.classList.add("hidden");
-      solutionVideo.src = url;
-      solutionVideo.classList.remove("hidden");
-      downloadVideoLink.href = data.video_url;
-      downloadVideoLink.classList.remove("hidden");
-      videoStatusTag.textContent = data.cached ? "Manim + Neural TTS · Cached" : "Manim + Neural TTS · Rendered";
-      solutionVideo.play().catch(() => {});
-    } catch (err) {
-      videoLoader.classList.add("hidden");
-      videoError.textContent = err.message;
-      videoError.classList.remove("hidden");
-      videoStatusTag.textContent = "Render Error";
-    }
-  }
-
-  function closeVideo() {
-    videoModal.classList.add("hidden");
-    solutionVideo.pause();
+  function openPlayer(q, answerDisplay) {
+    if (!window.MathlePlayer) return;
+    window.MathlePlayer.open(q, answerDisplay, prefs, {
+      onPrefsChange(updated) {
+        prefs = Object.assign({}, prefs, updated);
+        savePrefs();
+      },
+    });
   }
 
   function shareWordle(q, act) {
@@ -310,7 +235,7 @@
     const locked = Boolean(act.revealed && !act.solved);
     const solved = Boolean(act.solved);
     const topics = Array.isArray(q.topics) && q.topics.length ? q.topics : [q.chapter];
-    const topicPills = topics.map((tp, i) => `<span class="pill ${i === 0 ? "rose" : "verified"}">${esc(tp)}</span>`).join("");
+    const topicPills = topics.map((tp, i) => `<span class="pill ${i === 0 ? "rose" : ""}">${esc(tp)}</span>`).join("");
 
     const card = document.createElement("article");
     card.className = "post-card" + (isToday || opts.featured ? " featured" : "");
@@ -344,7 +269,6 @@
       <div class="post-head">
         ${topicPills}
         ${opts.isRandom ? `<span class="pill random-tag">Random Unsolved</span>` : ""}
-        ${q.verified ? `<span class="pill verified">✓ Verified</span>` : ""}
         ${statusBadge}
         <span class="gen-date">Generated ${esc(fmtDate(genIso))}</span>
       </div>
@@ -355,7 +279,7 @@
       <div class="social-bar">
         ${(solved || locked) ? `<button class="soc-btn js-share-btn">Share 🟩</button>` : ""}
         <button class="soc-btn report js-report-toggle">⚑ Report</button>
-        ${(solved || locked) ? `<button class="soc-btn video js-watch-btn">▶ Watch Manim Video</button>` : ""}
+        ${(solved || locked) ? `<button class="soc-btn video js-watch-btn">▶ Watch Animation</button>` : ""}
       </div>
       <form class="report-form hidden js-report-form">
         <select class="js-rep-reason">
@@ -391,12 +315,12 @@
           setAct(q, { solved: true, attempted: true, typed_answer: ans, answer_display: data.expected });
           renderProgress();
           renderView();
-          openVideoModal(q, data.expected);
+          openPlayer(q, data.expected);
         } else {
           setAct(q, { attempted: true, typed_answer: ans });
           renderProgress();
           banner.className = "banner err";
-          banner.innerHTML = `Not quite (<b>${esc(ans)}</b>). Try again — or click <i>Show Answer</i> (permanently locks it and plays the video).`;
+          banner.innerHTML = `Not quite (<b>${esc(ans)}</b>). Try again — or click <i>Show Answer</i> (permanently locks it and plays the walkthrough).`;
           banner.classList.remove("hidden");
         }
       });
@@ -409,7 +333,7 @@
         setAct(q, { revealed: true, answer_display: data.answer_display });
         renderProgress();
         renderView();
-        openVideoModal(q, data.answer_display);
+        openPlayer(q, data.answer_display);
       });
     }
 
@@ -423,7 +347,7 @@
     }
 
     const watchBtn = card.querySelector(".js-watch-btn");
-    if (watchBtn) watchBtn.addEventListener("click", () => openVideoModal(q, act.answer_display));
+    if (watchBtn) watchBtn.addEventListener("click", () => openPlayer(q, act.answer_display));
 
     const repForm = card.querySelector(".js-report-form");
     const repDone = card.querySelector(".js-rep-done");
@@ -489,38 +413,48 @@
   tabDailyBtn.addEventListener("click", () => { mode = "daily"; loadFeed(); });
   tabRandomBtn.addEventListener("click", () => loadRandomUnsolved(randomQ ? randomQ.id : ""));
 
-  generateDbBtn.addEventListener("click", async () => {
-    const orig = generateDbBtn.textContent;
-    generateDbBtn.textContent = "Generating…";
-    generateDbBtn.disabled = true;
-    try {
-      const { data } = await apiPost("/api/generate");
-      randomQ = data.question;
-      mode = "random";
-      renderProgress();
-      renderView();
-    } finally {
-      generateDbBtn.textContent = orig;
-      generateDbBtn.disabled = false;
-    }
+  document.getElementById("closeVideoBtn").addEventListener("click", () => window.MathlePlayer && window.MathlePlayer.close());
+  document.getElementById("videoModal").addEventListener("click", (e) => {
+    if (e.target.id === "videoModal" && window.MathlePlayer) window.MathlePlayer.close();
   });
 
-  document.getElementById("closeVideoBtn").addEventListener("click", closeVideo);
-  videoModal.addEventListener("click", (e) => { if (e.target === videoModal) closeVideo(); });
+  // Settings — ONLY Voice & Video Background (Black / White)
+  function populateVoices() {
+    if (!window.speechSynthesis) {
+      voiceSelect.innerHTML = `<option value="">Browser voice unavailable</option>`;
+      return;
+    }
+    const voices = (window.speechSynthesis.getVoices() || [])
+      .filter((v) => /^en/i.test(v.lang))
+      .sort((a, b) => a.name.localeCompare(b.name));
+    voiceSelect.innerHTML = `<option value="">Auto (best English voice)</option>`;
+    voices.forEach((v) => {
+      const opt = document.createElement("option");
+      opt.value = v.voiceURI;
+      opt.textContent = `${v.name} (${v.lang})`;
+      voiceSelect.appendChild(opt);
+    });
+    voiceSelect.value = prefs.voiceURI || "";
+  }
+  if (window.speechSynthesis) {
+    populateVoices();
+    window.speechSynthesis.addEventListener("voiceschanged", populateVoices);
+  }
 
-  async function openSettings() {
+  function syncBgButtons() {
+    bgBlackBtn.classList.toggle("active", draftBg !== "white");
+    bgWhiteBtn.classList.toggle("active", draftBg === "white");
+  }
+  bgBlackBtn.addEventListener("click", () => { draftBg = "black"; syncBgButtons(); });
+  bgWhiteBtn.addEventListener("click", () => { draftBg = "white"; syncBgButtons(); });
+
+  function openSettings() {
     settingsSavedMsg.textContent = "";
-    geminiKeyInput.value = "";
-    const { data: cfg } = await apiGet("/api/config");
-    voiceSelect.value = cfg.tts_voice || "en-US-AndrewMultilingualNeural";
-    qualitySelect.value = cfg.quality || "l";
-    providerSelect.value = cfg.provider || "auto";
-    geminiKeyInput.placeholder = cfg.has_gemini ? "Saved ✓ (leave blank to keep)" : "Free key from aistudio.google.com";
-    statusPills.innerHTML = `
-      <span class="pop-tag">No Accounts · Wordle Mode</span>
-      <span class="pop-tag">${cfg.has_github_bank ? "✓ GitHub Bank" : "Local Bank"}</span>
-      <span class="pop-tag">${cfg.has_video_base ? "✓ Video CDN" : "Local Manim"}</span>
-    `;
+    draftBg = prefs.videoBg === "white" ? "white" : "black";
+    syncBgButtons();
+    voiceEnabledInput.checked = Boolean(prefs.voiceEnabled);
+    voiceRateSelect.value = String(prefs.voiceRate || 1);
+    populateVoices();
     settingsModal.classList.remove("hidden");
   }
 
@@ -528,19 +462,34 @@
   document.getElementById("closeSettingsBtn").addEventListener("click", () => settingsModal.classList.add("hidden"));
   settingsModal.addEventListener("click", (e) => { if (e.target === settingsModal) settingsModal.classList.add("hidden"); });
 
-  document.getElementById("saveSettingsBtn").addEventListener("click", async () => {
-    const payload = { tts_voice: voiceSelect.value, quality: qualitySelect.value, provider: providerSelect.value };
-    if (geminiKeyInput.value.trim()) payload.gemini_api_key = geminiKeyInput.value.trim();
-    const { ok } = await apiPost("/api/config", payload);
-    if (ok) {
-      videoUrlCache = {};
-      settingsSavedMsg.textContent = "Saved!";
+  document.getElementById("testVoiceBtn").addEventListener("click", () => {
+    if (!window.speechSynthesis) return;
+    window.speechSynthesis.cancel();
+    const utt = new SpeechSynthesisUtterance("Let's see how this proof clicks into place.");
+    utt.rate = Number(voiceRateSelect.value) || 1;
+    const chosen = voiceSelect.value;
+    if (chosen) {
+      const v = (window.speechSynthesis.getVoices() || []).find((x) => x.voiceURI === chosen);
+      if (v) utt.voice = v;
     }
+    window.speechSynthesis.speak(utt);
+  });
+
+  document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+    prefs = {
+      videoBg: draftBg === "white" ? "white" : "black",
+      voiceEnabled: Boolean(voiceEnabledInput.checked),
+      voiceURI: voiceSelect.value || "",
+      voiceRate: Number(voiceRateSelect.value) || 1,
+    };
+    savePrefs();
+    if (window.MathlePlayer) window.MathlePlayer.updatePrefs(prefs);
+    settingsSavedMsg.textContent = "Saved!";
   });
 
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
-      closeVideo();
+      if (window.MathlePlayer) window.MathlePlayer.close();
       settingsModal.classList.add("hidden");
     }
   });

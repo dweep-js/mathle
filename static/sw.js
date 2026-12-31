@@ -1,9 +1,10 @@
-const CACHE_NAME = "mathle-v1";
+const CACHE_NAME = "mathle-v2";
 const SHELL_ASSETS = [
   "/",
   "/index.html",
   "/styles.css",
   "/diagrams.js",
+  "/player.js",
   "/app.js",
   "/manifest.webmanifest",
   "/icon-192.png",

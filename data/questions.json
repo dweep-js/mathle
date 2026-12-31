@@ -1,0 +1,49 @@
+[
+  {
+    "id": "quad-a951028e",
+    "date": null,
+    "created_date": "2026-12-31",
+    "topic_key": "quadratic",
+    "topics": [
+      "Quadratic Equations",
+      "Conic Sections",
+      "Algebra"
+    ],
+    "chapter": "Quadratic Equations",
+    "difficulty": "Core",
+    "source": "Free ISC Generator API",
+    "title": "Equal Real Roots",
+    "question": "For what value of k does  x² − 6x + k = 0  have equal real roots?",
+    "answer_display": "9",
+    "accepted": [
+      "9"
+    ],
+    "answer_type": "real",
+    "answer_numeric": 9.0,
+    "answer_complex": null,
+    "steps": [
+      {
+        "eq": "x² − 6x + k = 0",
+        "say": "A parabola has two equal real roots at the exact moment its vertex kisses the x-axis."
+      },
+      {
+        "eq": "Δ = b² − 4ac = 0",
+        "say": "Algebraically, that happens when the discriminant, b squared minus 4 a c, equals zero."
+      },
+      {
+        "eq": "(−6)² − 4(1)(k) = 0  ⇒  36 = 4k",
+        "say": "Here b is negative 6 and a is one, so 36 minus 4 k equals zero."
+      },
+      {
+        "eq": "k = 9   (vertex at (3, 0))",
+        "say": "Dividing both sides by four gives k equals 9. Notice the vertex touches the x-axis right at x equals 3."
+      }
+    ],
+    "visual": {
+      "type": "quadratic",
+      "m": 3,
+      "k": 9
+    },
+    "verified": true
+  }
+]

@@ -1,5 +1,53 @@
 [
   {
+    "id": "vieta-ad81eaec",
+    "date": null,
+    "created_date": "2026-12-31",
+    "topic_key": "vieta_roots",
+    "topics": [
+      "Quadratic Equations",
+      "Algebra",
+      "Number Theory"
+    ],
+    "chapter": "Quadratic Equations",
+    "difficulty": "Tricky",
+    "source": "Free Verified API",
+    "title": "Sum of Squared Roots",
+    "question": "If α and β are the roots of  x² − 9x + 4 = 0, find the exact value of  α² + β²  (without computing the roots).",
+    "answer_display": "73",
+    "accepted": [
+      "73"
+    ],
+    "answer_type": "real",
+    "answer_numeric": 73.0,
+    "answer_complex": null,
+    "steps": [
+      {
+        "eq": "α + β = 9,   α·β = 4",
+        "say": "By Vieta's formulas, the sum of roots is 9 and their product is 4—no messy square roots needed."
+      },
+      {
+        "eq": "(α + β)² = α² + 2αβ + β²",
+        "say": "Square the sum of roots to reveal alpha squared plus beta squared hiding inside."
+      },
+      {
+        "eq": "α² + β² = 9² − 2(4) = 81 − 8",
+        "say": "Subtract twice the product: 81 minus 8."
+      },
+      {
+        "eq": "α² + β² = 73",
+        "say": "That collapses cleanly to 73."
+      }
+    ],
+    "visual": {
+      "type": "vieta_roots",
+      "s": 9,
+      "p": 4,
+      "ans": 73
+    },
+    "verified": true
+  },
+  {
     "id": "quad-a951028e",
     "date": null,
     "created_date": "2026-12-31",

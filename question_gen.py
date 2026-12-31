@@ -341,8 +341,8 @@ def _gen_line_dist(rng):
     # Choose c so a*x1 + b*y1 + c = 5*d
     c = 5 * d - (a * x1 + b * y1)
     b_s = f"+ {b}y" if b > 0 else f"− {abs(b)}y"
-    c_s = f"+ {c}" if c > 0 else (f"− {abs(c)}" if c < 0 else "")
-    q = f"Find the perpendicular distance from ({x1}, {y1}) to the line  {a}x {b_s} {c_s} = 0."
+    c_s = f" + {c}" if c > 0 else (f" − {abs(c)}" if c < 0 else "")
+    q = f"Find the perpendicular distance from ({x1}, {y1}) to the line  {a}x {b_s}{c_s} = 0."
     return {
         "id": _make_id("line", q),
         "chapter": "Straight Lines",
@@ -356,7 +356,7 @@ def _gen_line_dist(rng):
         "answer_numeric": float(d),
         "steps": [
             {
-                "eq": f"Line:  {a}x {b_s} {c_s} = 0",
+                "eq": f"Line:  {a}x {b_s}{c_s} = 0",
                 "say": f"We want the shortest possible straight-line distance from the point {x1}, {y1} down to this line. Shortest always means meeting the line at a crisp ninety-degree right angle.",
             },
             {

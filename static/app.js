@@ -43,16 +43,38 @@
   function buildHeatmap(days = 112) {
     const byDate = {};
     const chaptersMap = {};
-    Object.values(localState).forEach((entry) => {
+    const seenIds = new Set();
+
+    const addChapterItem = (chapter, solved) => {
+      const ch = chapter || "Math";
+      if (!chaptersMap[ch]) chaptersMap[ch] = { chapter: ch, total: 0, solved: 0 };
+      chaptersMap[ch].total += 1;
+      if (solved) chaptersMap[ch].solved += 1;
+    };
+
+    feedItems.forEach((it) => {
+      const q = it && it.question;
+      if (!q || !q.id || seenIds.has(q.id)) return;
+      seenIds.add(q.id);
+      const entry = localState[q.id];
+      addChapterItem(q.chapter, Boolean(entry && entry.solved));
+    });
+
+    let solvedTotal = 0;
+    let interactedTotal = 0;
+    Object.entries(localState).forEach(([id, entry]) => {
+      if (!entry) return;
       const d = (entry.date || "").slice(0, 10);
       if (d) {
         if (entry.status === "solved") byDate[d] = "solved";
         else if (entry.status === "interacted" && byDate[d] !== "solved") byDate[d] = "interacted";
       }
-      const ch = entry.chapter || "Math";
-      if (!chaptersMap[ch]) chaptersMap[ch] = { chapter: ch, total: 0, solved: 0 };
-      chaptersMap[ch].total += 1;
-      if (entry.solved) chaptersMap[ch].solved += 1;
+      if (entry.solved) solvedTotal += 1;
+      else if (entry.status === "interacted") interactedTotal += 1;
+      if (!seenIds.has(id)) {
+        seenIds.add(id);
+        addChapterItem(entry.chapter, Boolean(entry.solved));
+      }
     });
 
     const today = new Date();
@@ -64,15 +86,11 @@
     };
 
     const cells = [];
-    let solvedTotal = 0;
-    let interactedTotal = 0;
     for (let i = days - 1; i >= 0; i--) {
       const dt = new Date(today);
       dt.setDate(today.getDate() - i);
       const ds = iso(dt);
       const st = byDate[ds] || "none";
-      if (st === "solved") solvedTotal += 1;
-      else if (st === "interacted") interactedTotal += 1;
       cells.push({ date: ds, status: st });
     }
 
@@ -89,7 +107,9 @@
       streak,
       solved_total: solvedTotal,
       interacted_total: interactedTotal,
-      chapters: Object.values(chaptersMap).sort((a, b) => b.solved - a.solved || b.total - a.total),
+      chapters: Object.values(chaptersMap).sort(
+        (a, b) => b.solved - a.solved || b.total - a.total || a.chapter.localeCompare(b.chapter)
+      ),
     };
   }
 
@@ -184,7 +204,7 @@
     }
     masteryWrap.classList.remove("hidden");
     masteryGrid.innerHTML = "";
-    chapters.slice(0, 6).forEach((ch) => {
+    chapters.forEach((ch) => {
       const pct = ch.total ? Math.round((ch.solved / ch.total) * 100) : 0;
       const row = document.createElement("div");
       row.className = "m-row";
@@ -211,6 +231,7 @@
 
   function shareWordle(q, act) {
     const hm = buildHeatmap(112);
+    const status = act && act.solved ? "Solved" : "Unlocked";
     const text = `Mathle · ${fmtDate(q.created_date || q.date)}\n${status} · Streak: ${hm.streak}d\n${q.title} (${q.chapter})`;
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).catch(() => {});

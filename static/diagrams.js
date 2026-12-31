@@ -133,6 +133,8 @@
     }
 
     if (t === "line_dist") {
+      const bPart = vis.b >= 0 ? `+ ${vis.b}y` : `− ${Math.abs(vis.b)}y`;
+      const cPart = vis.c === 0 ? "" : (vis.c > 0 ? ` + ${vis.c}` : ` − ${Math.abs(vis.c)}`);
       return wrap(`
         <line x1="55" y1="168" x2="345" y2="62" stroke="${ACCENT}" stroke-width="3"/>
         <line x1="210" y1="45" x2="232" y2="103" stroke="${INTERACTED}" stroke-width="2.6" stroke-dasharray="5 4"/>
@@ -141,7 +143,7 @@
         <circle cx="232" cy="103" r="4.5" fill="${INTERACTED}"/>
         <text x="222" y="42" fill="${SOLVED}" font-size="13">P(${vis.x1}, ${vis.y1})</text>
         <text x="234" y="79" fill="${INTERACTED}" font-size="14" font-weight="600" text-anchor="start">d = ?</text>
-        <text x="285" y="102" fill="${ACCENT}" font-size="12">${vis.a}x ${vis.b >= 0 ? "+" : "−"} ${Math.abs(vis.b)}y ${vis.c >= 0 ? "+" : "−"} ${Math.abs(vis.c)} = 0</text>
+        <text x="285" y="102" fill="${ACCENT}" font-size="12">${vis.a}x ${bPart}${cPart} = 0</text>
       `);
     }
 

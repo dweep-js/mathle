@@ -111,14 +111,19 @@
       </div>
 
       <div id="playerStage" class="player-stage theme-black">
-        <div class="player-hud-top">
-          <span id="playerStepBadge" class="hud-pill">Step 1 / 4</span>
-          <span id="playerFpsBadge" class="hud-pill">Vector SVG · Live FPS</span>
+        <div class="slide-topbar">
+          <div id="playerStepDots" class="step-dots" aria-label="Lesson steps"></div>
+          <div class="slide-meta">
+            <span id="playerStepBadge" class="slide-badge">Step 1 of 7</span>
+            <span id="playerFpsBadge" class="slide-fps">Live</span>
+          </div>
         </div>
 
-        <svg id="playerSvg" class="player-svg" viewBox="0 0 960 540" shape-rendering="geometricPrecision" text-rendering="geometricPrecision" role="img" aria-label="Animated proof diagram"></svg>
+        <div class="slide-canvas">
+          <svg id="playerSvg" class="player-svg" viewBox="0 0 960 380" shape-rendering="geometricPrecision" text-rendering="geometricPrecision" role="img" aria-label="Animated proof diagram"></svg>
+        </div>
 
-        <div class="player-overlay-bottom">
+        <div class="slide-footer">
           <div id="playerEquation" class="player-eq"></div>
           <div id="playerCaption" class="player-caption"></div>
         </div>

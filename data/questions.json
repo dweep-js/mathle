@@ -47,6 +47,56 @@
     "verified": true
   },
   {
+    "id": "prob-f06de30b",
+    "date": null,
+    "created_date": "2026-12-31",
+    "topic_key": "cond_prob",
+    "topics": [
+      "Probability",
+      "Sets & Relations",
+      "Combinatorics"
+    ],
+    "chapter": "Probability",
+    "difficulty": "Tricky",
+    "source": "Free Verified API",
+    "title": "Shrinking the Dice Grid",
+    "question": "Two fair six-sided dice are rolled. Given that the sum is at least 10, what is the probability that at least one die shows a 6?",
+    "answer_display": "5/6",
+    "accepted": [
+      "5/6",
+      "5/6",
+      "0.8333"
+    ],
+    "answer_type": "real",
+    "answer_numeric": 0.8333333333333334,
+    "answer_complex": null,
+    "steps": [
+      {
+        "eq": "6 × 6 grid = 36 total outcomes",
+        "say": "Start with all thirty-six equally likely pairs on a six-by-six dice grid."
+      },
+      {
+        "eq": "Condition sum ≥ 10  ⇒  6 tiles survive",
+        "say": "Knowing the sum is at least 10 shrinks our entire sample space down to just 6 outcomes."
+      },
+      {
+        "eq": "Tiles containing a 6:  5",
+        "say": "Out of those 6 surviving tiles, exactly 5 contain at least one six."
+      },
+      {
+        "eq": "P = 5/6 = 5/6",
+        "say": "So the conditional probability simplifies to 5 over 6."
+      }
+    ],
+    "visual": {
+      "type": "cond_prob",
+      "min_sum": 10,
+      "cond": 6,
+      "both": 5
+    },
+    "verified": true
+  },
+  {
     "id": "prob-11c352c8",
     "date": null,
     "created_date": "2026-12-31",

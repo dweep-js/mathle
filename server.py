@@ -266,6 +266,7 @@ class MathleHandler(BaseHTTPRequestHandler):
             body = self._read_json()
             qid = body.get("question_id", "")
             force = bool(body.get("force", False))
+            check_only = bool(body.get("check_only", False))
             q = question_gen.find_question_by_id(qid) or question_gen.get_daily_question()
 
             video_base = os.environ.get("VIDEO_BASE_URL", "").rstrip("/")
@@ -281,6 +282,15 @@ class MathleHandler(BaseHTTPRequestHandler):
                     exists = False
                 if exists:
                     self._send_json({"video_url": url, "cached": True, "remote": True})
+                    return
+                if check_only:
+                    self._send_json({
+                        "status": "rendering",
+                        "triggered": False,
+                        "steps": q.get("steps", []),
+                        "answer_display": q.get("answer_display", ""),
+                        "message": "Video isn't uploaded yet — check again in a minute.",
+                    })
                     return
                 triggered = False
                 gh_tok = os.environ.get("GITHUB_TOKEN", "")

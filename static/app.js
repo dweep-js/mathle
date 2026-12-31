@@ -221,7 +221,8 @@
     });
   }
 
-  async function openVideoModal(q, answerDisplay) {
+  async function openVideoModal(q, answerDisplay, opts = {}) {
+    const checkOnly = Boolean(opts.checkOnly);
     videoModal.classList.remove("hidden");
     videoTitle.textContent = q.title || "Solving Video";
     modalAnswerChip.textContent = answerDisplay ? `Answer: ${answerDisplay}` : "Solving Video";
@@ -243,10 +244,10 @@
     solutionVideo.pause();
     downloadVideoLink.classList.add("hidden");
     videoLoader.classList.remove("hidden");
-    videoStatusTag.textContent = "Rendering Manim + Neural TTS…";
+    videoStatusTag.textContent = checkOnly ? "Checking for video…" : "Rendering Manim + Neural TTS…";
 
     try {
-      const { ok, data } = await apiPost("/api/video", { question_id: q.id });
+      const { ok, data } = await apiPost("/api/video", { question_id: q.id, check_only: checkOnly });
       if (!ok) throw new Error(data.error || "Video render failed");
       if (data.status === "rendering") {
         videoLoader.classList.add("hidden");
@@ -260,7 +261,12 @@
         videoError.style.color = "var(--text)";
         videoError.classList.remove("hidden");
         const rv = videoError.querySelector(".js-retry-vid");
-        if (rv) rv.addEventListener("click", () => { delete videoUrlCache[q.id]; openVideoModal(q, answerDisplay); });
+        if (rv) rv.addEventListener("click", () => {
+          rv.disabled = true;
+          rv.textContent = "Checking…";
+          delete videoUrlCache[q.id];
+          openVideoModal(q, answerDisplay, { checkOnly: true });
+        });
         videoStatusTag.textContent = data.triggered ? "Rendering (~1–2 min)" : "Step-by-Step Solution";
         return;
       }

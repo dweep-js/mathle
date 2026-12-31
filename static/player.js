@@ -235,19 +235,49 @@
     const text = String(rawEq || "").trim();
     if (!text) return;
 
-    // Split "Label:   math expression" into clean sans label + crisp KaTeX math!
-    const colonMatch = text.match(/^([A-Za-z][A-Za-z0-9\s/()−'-]{1,28}):\s{2,}(.+)$/);
-    if (colonMatch && !isProseText(colonMatch[2])) {
+    // Split "Label:   math" OR "Question?   math" into clean sans label + crisp KaTeX!
+    const splitMatch = text.match(/^([A-Za-z][A-Za-z0-9\s/()−',-]{1,36}[:?])\s{2,}(.+)$/);
+    if (splitMatch && !isProseText(splitMatch[2])) {
       const lbl = document.createElement("span");
       lbl.className = "eq-kicker";
       lbl.style.color = T.muted;
-      lbl.textContent = colonMatch[1].trim();
+      lbl.textContent = splitMatch[1].replace(/:$/, "").trim();
       const mathSpan = document.createElement("span");
       mathSpan.className = "eq-math";
       mathSpan.style.color = T.yellow;
-      renderPureMath(mathSpan, colonMatch[2].trim(), T.yellow);
+      renderPureMath(mathSpan, splitMatch[2].trim(), T.yellow);
       container.appendChild(lbl);
       container.appendChild(mathSpan);
+      return;
+    }
+
+    // Also split "math expression   ⇒   math" or "prose   ⇒   math" when prose precedes ⇒
+    const arrowParts = text.split(/\s{2,}⇒\s{2,}/);
+    if (arrowParts.length === 2 && isProseText(arrowParts[0]) && !isProseText(arrowParts[1])) {
+      const p = document.createElement("span");
+      p.className = "eq-prose";
+      p.style.color = T.ink;
+      p.textContent = arrowParts[0].trim();
+      const arrow = document.createElement("span");
+      arrow.className = "eq-math";
+      arrow.style.color = T.muted;
+      arrow.textContent = "⇒";
+      const mathSpan = document.createElement("span");
+      mathSpan.className = "eq-math";
+      renderPureMath(mathSpan, arrowParts[1].trim(), T.yellow);
+      container.appendChild(p);
+      container.appendChild(arrow);
+      container.appendChild(mathSpan);
+      return;
+    }
+
+    // Ensure pure-math fallback also protects multi-word prose even with 1 word + punctuation
+    if (text.includes("?") && isProseText(text.replace(/\?/g, " "))) {
+      const p = document.createElement("span");
+      p.className = "eq-prose";
+      p.style.color = T.ink;
+      p.textContent = text;
+      container.appendChild(p);
       return;
     }
 
@@ -853,24 +883,25 @@
       const maxRow = Math.min(rows.length - 1, Math.max(4, vis.n || 4));
       const cells = [];
       for (let i = 0; i <= maxRow; i++) {
-        const y = 66 + i * 56;
+        const y = 60 + i * 62;
         const row = rows[i];
-        const startX = 480 - ((row.length - 1) * 78) / 2;
+        const startX = 480 - ((row.length - 1) * 86) / 2;
         row.forEach((val, j) => {
           const active = i === vis.n && j === vis.r;
-          const x = startX + j * 78;
+          const x = startX + j * 86;
           const cg = el("g", {}, stage);
-          el("circle", { cx: x, cy: y, r: 22, fill: active ? T.coral : T.dim, stroke: active ? T.yellow : T.blue, "stroke-width": active ? 3 : 1.6 }, cg);
-          txt(String(val), x, y, { fill: active ? T.bg : T.ink, "font-size": 18, "font-weight": active ? 700 : 500 }, cg);
+          el("circle", { cx: x, cy: y, r: 23, fill: active ? T.coral : T.dim, stroke: active ? T.yellow : T.blue, "stroke-width": active ? 3.2 : 1.8 }, cg);
+          txt(String(val), x, y, { fill: active ? T.bg : T.ink, "font-size": 19, "font-weight": active ? 700 : 600 }, cg);
           cells.push({ cg, row: i, active, x, y });
         });
       }
       return {
         update(u) {
           cells.forEach(({ cg, row, active, x, y }) => {
-            pop(cg, x, y, seg(u, 0.04 + row * 0.11, 0.22 + row * 0.11));
-            if (active && u > 0.65) {
-              const pulse = 1 + 0.08 * Math.sin((u - 0.65) * 18);
+            // Bring Pascal's triangle rows in promptly so target row is full size by Step 3!
+            pop(cg, x, y, seg(u, 0.02 + row * 0.055, 0.14 + row * 0.055));
+            if (active && u > 0.34) {
+              const pulse = 1 + 0.08 * Math.sin((u - 0.34) * 20);
               cg.setAttribute("transform", `translate(${x} ${y}) scale(${pulse.toFixed(3)}) translate(${-x} ${-y})`);
             }
           });

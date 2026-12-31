@@ -1,4 +1,4 @@
-const CACHE_NAME = "mathle-v6";
+const CACHE_NAME = "mathle-v7";
 const SHELL_ASSETS = [
   "/",
   "/index.html",
@@ -28,10 +28,25 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== "GET") return;
-  // Network-first for API & video requests so likes, locks & videos stay fresh
-  if (url.pathname.startsWith("/api/") || url.pathname.endsWith(".mp4")) {
+  // Network-first for API, HTML, JS, and CSS so updates always appear immediately!
+  if (
+    url.pathname.startsWith("/api/") ||
+    url.pathname.endsWith(".mp4") ||
+    url.pathname.endsWith(".js") ||
+    url.pathname.endsWith(".css") ||
+    url.pathname.endsWith(".html") ||
+    url.pathname === "/"
+  ) {
     event.respondWith(
-      fetch(event.request).catch(() => caches.match(event.request))
+      fetch(event.request)
+        .then((resp) => {
+          if (resp && resp.ok && !url.pathname.startsWith("/api/")) {
+            const clone = resp.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(event.request, clone));
+          }
+          return resp;
+        })
+        .catch(() => caches.match(event.request))
     );
     return;
   }

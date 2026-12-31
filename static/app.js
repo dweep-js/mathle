@@ -144,40 +144,6 @@
   const masteryWrap = document.getElementById("masteryWrap");
   const tabDailyBtn = document.getElementById("tabDailyBtn");
   const tabRandomBtn = document.getElementById("tabRandomBtn");
-  const tabSolveBtn = document.getElementById("tabSolveBtn");
-  const SOLVE_KEY_STORAGE = "mathle-solve-key-v1";
-  const SOLVE_UNLOCK_FLAG = "mathle-solve-enabled-v1";
-  let lastSolvedLesson = null;
-
-  function getSolveKey() {
-    try { return localStorage.getItem(SOLVE_KEY_STORAGE) || ""; } catch (_) { return ""; }
-  }
-  function setSolveKey(val) {
-    try {
-      if (val) localStorage.setItem(SOLVE_KEY_STORAGE, val);
-      else localStorage.removeItem(SOLVE_KEY_STORAGE);
-    } catch (_) {}
-  }
-  function isSolveVisible() {
-    try {
-      const qs = new URLSearchParams(window.location.search);
-      if (qs.get("solve") === "1") {
-        localStorage.setItem(SOLVE_UNLOCK_FLAG, "1");
-        return true;
-      }
-      if (qs.get("solve") === "0") {
-        localStorage.removeItem(SOLVE_UNLOCK_FLAG);
-        localStorage.removeItem(SOLVE_KEY_STORAGE);
-        return false;
-      }
-      return localStorage.getItem(SOLVE_UNLOCK_FLAG) === "1" || Boolean(getSolveKey());
-    } catch (_) {
-      return false;
-    }
-  }
-  if (tabSolveBtn && isSolveVisible()) {
-    tabSolveBtn.classList.remove("hidden");
-  }
 
   // Settings DOM (ONLY Voice & Video Background)
   const settingsModal = document.getElementById("settingsModal");
@@ -436,146 +402,11 @@
     return card;
   }
 
-  function renderSolveView(unlockErr = "") {
-    const savedKey = getSolveKey();
-    const card = document.createElement("section");
-    card.className = "post-card featured";
-
-    if (!savedKey) {
-      card.innerHTML = `
-        <div class="post-head">
-          <span class="pill rose">Owner Only</span>
-          <span class="gen-date">Protected by SOLVE_SECRET</span>
-        </div>
-        <h2 class="post-title">Unlock Study Solver</h2>
-        <form class="type-form js-unlock-form" autocomplete="off">
-          <input type="password" class="js-unlock-in" placeholder="Enter your SOLVE_SECRET passkey" />
-          <button type="submit" class="btn primary">Unlock</button>
-        </form>
-        <div class="banner err ${unlockErr ? "" : "hidden"} js-unlock-err">${esc(unlockErr)}</div>
-      `;
-      const uf = card.querySelector(".js-unlock-form");
-      const uin = card.querySelector(".js-unlock-in");
-      uf.addEventListener("submit", (e) => {
-        e.preventDefault();
-        const k = uin.value.trim();
-        if (!k) return uin.focus();
-        setSolveKey(k);
-        renderView();
-      });
-      feedContainer.appendChild(card);
-      return;
-    }
-
-    card.innerHTML = `
-      <div class="post-head">
-        <span class="pill rose">Private Study Solver</span>
-        <span class="gen-date">Owner only · not saved to feed</span>
-      </div>
-      <h2 class="post-title">Turn any question into a lesson</h2>
-      <textarea class="solve-textarea js-solve-in" placeholder="Paste any math problem you're studying (e.g. Evaluate ∫ x·e^x dx, or Find the sum of 1/2 + 2/4 + 3/8 + …)…">${esc(lastSolvedLesson ? lastSolvedLesson.question : "")}</textarea>
-      <div class="solve-actions">
-        <button type="button" class="ghost-btn js-solve-lock">Lock</button>
-        <span class="solve-hint">Ctrl+Enter · private</span>
-        <button type="button" class="btn primary js-solve-go">Solve &amp; Animate</button>
-      </div>
-      <div class="banner err hidden js-solve-err"></div>
-    `;
-
-    const ta = card.querySelector(".js-solve-in");
-    const go = card.querySelector(".js-solve-go");
-    const lockBtn = card.querySelector(".js-solve-lock");
-    const errEl = card.querySelector(".js-solve-err");
-
-    lockBtn.addEventListener("click", () => {
-      setSolveKey("");
-      renderView();
-    });
-
-    async function runSolve() {
-      const text = ta.value.trim();
-      if (!text) {
-        ta.focus();
-        return;
-      }
-      errEl.classList.add("hidden");
-      go.disabled = true;
-      go.textContent = "Solving…";
-      try {
-        const resp = await fetch("/api/solve", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "X-Solve-Key": getSolveKey(),
-          },
-          body: JSON.stringify({ question: text }),
-        });
-        const data = await resp.json();
-        if (resp.status === 403) {
-          setSolveKey("");
-          feedContainer.innerHTML = "";
-          renderSolveView(data.error || "Invalid owner passkey.");
-          return;
-        }
-        if (!resp.ok) throw new Error(data.error || "Could not solve right now.");
-        lastSolvedLesson = data.lesson;
-        renderView();
-        openPlayer(data.lesson, data.lesson.answer_display);
-      } catch (err) {
-        errEl.textContent = err.message;
-        errEl.classList.remove("hidden");
-      } finally {
-        go.disabled = false;
-        go.textContent = "Solve & Animate";
-      }
-    }
-
-    go.addEventListener("click", runSolve);
-    ta.addEventListener("keydown", (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
-        e.preventDefault();
-        runSolve();
-      }
-    });
-    feedContainer.appendChild(card);
-
-    if (lastSolvedLesson) {
-      const res = document.createElement("article");
-      res.className = "post-card";
-      const rows = (lastSolvedLesson.steps || [])
-        .map((s, i) => `
-          <div class="solve-step-row">
-            <div class="solve-step-eq">${i + 1}. ${esc(s.eq || "")}</div>
-            <div class="solve-step-say">${esc(s.say || "")}</div>
-          </div>
-        `).join("");
-      res.innerHTML = `
-        <div class="post-head">
-          <span class="pill rose">${esc(lastSolvedLesson.chapter || "Solution")}</span>
-          <span class="pill status-solved">Answer: ${esc(lastSolvedLesson.answer_display || "")}</span>
-          <span class="gen-date">${esc(lastSolvedLesson.source || "")}</span>
-        </div>
-        <h3 class="post-title">${esc(lastSolvedLesson.title || "Walkthrough")}</h3>
-        <div class="solve-steps-list">${rows}</div>
-        <div class="social-bar">
-          <button type="button" class="soc-btn video js-replay-solve">▶ Replay Presentation</button>
-        </div>
-      `;
-      res.querySelector(".js-replay-solve").addEventListener("click", () => {
-        openPlayer(lastSolvedLesson, lastSolvedLesson.answer_display);
-      });
-      feedContainer.appendChild(res);
-    }
-  }
-
   function renderView() {
     tabDailyBtn.classList.toggle("active", mode === "daily");
     tabRandomBtn.classList.toggle("active", mode === "random");
-    if (tabSolveBtn) tabSolveBtn.classList.toggle("active", mode === "solve");
     feedContainer.innerHTML = "";
-    if (mode === "solve") {
-      renderSolveView();
-    } else if (mode === "random" && randomQ) {
+    if (mode === "random" && randomQ) {
       feedContainer.appendChild(renderCard(randomQ, { isRandom: true, featured: true }));
       const row = document.createElement("div");
       row.className = "next-random-row";
@@ -616,7 +447,6 @@
 
   tabDailyBtn.addEventListener("click", () => { mode = "daily"; loadFeed(); });
   tabRandomBtn.addEventListener("click", () => loadRandomUnsolved(randomQ ? randomQ.id : ""));
-  if (tabSolveBtn) tabSolveBtn.addEventListener("click", () => { mode = "solve"; renderView(); });
 
   document.getElementById("closeVideoBtn").addEventListener("click", () => window.MathlePlayer && window.MathlePlayer.close());
   document.getElementById("videoModal").addEventListener("click", (e) => {

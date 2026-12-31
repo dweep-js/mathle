@@ -7,7 +7,6 @@ questions are saved in the GitHub Question Bank with Manim + Neural TTS videos.
 import asyncio
 import datetime
 import hashlib
-import hmac
 import json
 import mimetypes
 import os
@@ -322,27 +321,6 @@ class MathleHandler(BaseHTTPRequestHandler):
             qid = body.get("question_id", "")
             q = question_gen.find_question_by_id(qid) or question_gen.get_daily_question()
             self._send_json({"answer_display": q["answer_display"], "locked": True})
-            return
-
-        if path == "/api/solve":
-            body = self._read_json()
-            expected = os.environ.get("SOLVE_SECRET", "").strip()
-            provided = (self.headers.get("X-Solve-Key") or body.get("passkey") or "").strip()
-            if not expected:
-                self._send_json({"error": "Study Solver is owner-only. Set SOLVE_SECRET in server Environment Variables to enable."}, 403)
-                return
-            if not provided or not hmac.compare_digest(provided, expected):
-                self._send_json({"error": "Invalid owner passkey."}, 403)
-                return
-            problem = body.get("question", "")
-            try:
-                solved = question_gen.solve_custom_question(problem)
-                self._send_json({"ok": True, "lesson": solved})
-            except ValueError as e:
-                self._send_json({"error": str(e)}, 400)
-            except Exception as e:
-                traceback.print_exc()
-                self._send_json({"error": str(e)}, 502)
             return
 
         if path == "/api/report":

@@ -148,6 +148,57 @@
     "verified": true
   },
   {
+    "id": "line-168c9f13",
+    "date": null,
+    "created_date": "2026-12-31",
+    "topic_key": "line_dist",
+    "topics": [
+      "Straight Lines",
+      "Vectors",
+      "Geometry"
+    ],
+    "chapter": "Straight Lines",
+    "difficulty": "Core",
+    "source": "Free ISC Generator API",
+    "title": "Distance to a Line",
+    "question": "Find the perpendicular distance from (2, 4) to the line  4x + 3y  = 0.",
+    "answer_display": "4",
+    "accepted": [
+      "4"
+    ],
+    "answer_type": "real",
+    "answer_numeric": 4.0,
+    "answer_complex": null,
+    "steps": [
+      {
+        "eq": "Line:  4x + 3y  = 0",
+        "say": "Every straight line hides a perpendicular normal vector formed by its x and y coefficients: 4, 3."
+      },
+      {
+        "eq": "d = |ax₁ + by₁ + c| / √(a² + b²)",
+        "say": "The shortest distance is the projection of the point onto that unit normal vector."
+      },
+      {
+        "eq": "d = |4(2) + (3)(4) + (0)| / √(4² + 3²)",
+        "say": "Plugging in point 2, 4 gives a numerator of 20 and a normal length of five."
+      },
+      {
+        "eq": "d = 20 / 5  =  4 units",
+        "say": "Dividing 20 by five gives a clean perpendicular distance of 4 units."
+      }
+    ],
+    "visual": {
+      "type": "line_dist",
+      "a": 4,
+      "b": 3,
+      "c": 0,
+      "x1": 2,
+      "y1": 4,
+      "d": 4
+    },
+    "verified": true
+  },
+  {
     "id": "bin-c1b77607",
     "date": null,
     "created_date": "2026-12-31",

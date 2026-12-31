@@ -245,6 +245,54 @@
     "verified": true
   },
   {
+    "id": "path-54cdebc0",
+    "date": null,
+    "created_date": "2026-12-31",
+    "topic_key": "lattice",
+    "topics": [
+      "Permutations & Combinations",
+      "Pascal's Triangle",
+      "Probability"
+    ],
+    "chapter": "Permutations & Combinations",
+    "difficulty": "Tricky",
+    "source": "Free ISC Generator API",
+    "title": "Shortest Lattice Paths",
+    "question": "A bug walks from (0, 0) to (3, 4) moving only Right or Up. How many shortest paths exist?",
+    "answer_display": "35",
+    "accepted": [
+      "35"
+    ],
+    "answer_type": "real",
+    "answer_numeric": 35.0,
+    "answer_complex": null,
+    "steps": [
+      {
+        "eq": "(0, 0)  →  (3, 4)   [R or U only]",
+        "say": "Every shortest route from the origin to 3, 4 takes 3 Right steps and 4 Up steps."
+      },
+      {
+        "eq": "Node(i, j) = Node(i−1, j) + Node(i, j−1)",
+        "say": "Each intersection can only be entered from the left or from below, so we just add those two path counts together — Pascal's triangle in disguise."
+      },
+      {
+        "eq": "C(7, 4) = 7! / (3! · 4!)",
+        "say": "Equivalently, out of 7 total moves, choose which 4 are Up."
+      },
+      {
+        "eq": "Total paths  =  35",
+        "say": "That gives exactly 35 distinct shortest paths."
+      }
+    ],
+    "visual": {
+      "type": "lattice",
+      "cols": 3,
+      "rows": 4,
+      "ans": 35
+    },
+    "verified": true
+  },
+  {
     "id": "odd-007e9354",
     "date": null,
     "created_date": "2026-12-31",

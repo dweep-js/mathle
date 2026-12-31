@@ -95,5 +95,56 @@
       "both": 7
     },
     "verified": true
+  },
+  {
+    "id": "line-cff5da1b",
+    "date": null,
+    "created_date": "2026-12-31",
+    "topic_key": "line_dist",
+    "topics": [
+      "Straight Lines",
+      "Vectors",
+      "Geometry"
+    ],
+    "chapter": "Straight Lines",
+    "difficulty": "Core",
+    "source": "Free ISC Generator API",
+    "title": "Distance to a Line",
+    "question": "Find the perpendicular distance from (4, 2) to the line  3x + 4y − 10 = 0.",
+    "answer_display": "2",
+    "accepted": [
+      "2"
+    ],
+    "answer_type": "real",
+    "answer_numeric": 2.0,
+    "answer_complex": null,
+    "steps": [
+      {
+        "eq": "Line:  3x + 4y − 10 = 0",
+        "say": "Every straight line hides a perpendicular normal vector formed by its x and y coefficients: 3, 4."
+      },
+      {
+        "eq": "d = |ax₁ + by₁ + c| / √(a² + b²)",
+        "say": "The shortest distance is the projection of the point onto that unit normal vector."
+      },
+      {
+        "eq": "d = |3(4) + (4)(2) + (-10)| / √(3² + 4²)",
+        "say": "Plugging in point 4, 2 gives a numerator of 10 and a normal length of five."
+      },
+      {
+        "eq": "d = 10 / 5  =  2 units",
+        "say": "Dividing 10 by five gives a clean perpendicular distance of 2 units."
+      }
+    ],
+    "visual": {
+      "type": "line_dist",
+      "a": 3,
+      "b": 4,
+      "c": -10,
+      "x1": 4,
+      "y1": 2,
+      "d": 2
+    },
+    "verified": true
   }
 ]

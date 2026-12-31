@@ -35,12 +35,6 @@
           <strong id="streakNum">0</strong>
           <span>day streak</span>
         </div>
-        <button id="settingsBtn" class="icon-btn" title="Voice & Video Background" aria-label="Settings">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3"/>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 .99-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51.99H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-          </svg>
-        </button>
       </div>
     </header>
 
@@ -111,14 +105,6 @@
       </div>
 
       <div id="playerStage" class="player-stage theme-black">
-        <div class="slide-topbar">
-          <div id="playerStepDots" class="step-dots" aria-label="Lesson steps"></div>
-          <div class="slide-meta">
-            <span id="playerStepBadge" class="slide-badge">Step 1 of 7</span>
-            <span id="playerFpsBadge" class="slide-fps">Live</span>
-          </div>
-        </div>
-
         <div class="slide-canvas">
           <svg id="playerSvg" class="player-svg" viewBox="0 0 960 380" shape-rendering="geometricPrecision" text-rendering="geometricPrecision" role="img" aria-label="Animated proof diagram"></svg>
         </div>
@@ -129,107 +115,12 @@
         </div>
       </div>
 
-      <div id="playerExploreBar" class="explore-bar hidden">
-        <span id="playerExploreLabel" class="explore-label">Explore</span>
-        <input id="playerExploreInput" class="explore-slider" type="range" min="0" max="1" step="0.01" value="0.5" aria-label="Interactive diagram control" />
-        <span id="playerExploreValue" class="explore-value">Drag to explore</span>
-        <button type="button" id="playerExploreReset" class="ctrl-btn">Auto</button>
-      </div>
-
       <div class="player-controls">
-        <div class="scrub-row">
-          <input id="playerScrub" class="player-scrub" type="range" min="0" max="1000" value="0" aria-label="Timeline scrubber" />
-          <span id="playerTime" class="player-time">0:00 / 0:16</span>
-        </div>
-        <div class="ctrl-row">
-          <div class="ctrl-group">
-            <button id="playerPrevBtn" class="ctrl-btn" title="Previous step">Prev</button>
-            <button id="playerPlayBtn" class="ctrl-btn primary" title="Play / Pause">Pause</button>
-            <button id="playerNextBtn" class="ctrl-btn" title="Next step">Next</button>
-          </div>
-          <div class="ctrl-group">
-            <button id="playerSpeedBtn" class="ctrl-btn" title="Playback speed">1×</button>
-            <button id="playerVoiceBtn" class="ctrl-btn is-on" title="Toggle voiceover">Voice On</button>
-            <button id="playerBgBtn" class="ctrl-btn" title="Switch Black / White background">Black BG</button>
-            <button id="playerFsBtn" class="ctrl-btn" title="Fullscreen">Full</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="video-foot">
-        <div class="answer-chip" id="modalAnswerChip">Answer: —</div>
-        <span class="foot-note">Infinite-res vector SVG · runs at your display refresh rate</span>
+        <button id="playerPlayBtn" class="ctrl-btn primary" title="Play / Pause">Pause</button>
       </div>
     </div>
   </div>
 
-  <!-- Minimal Settings Modal (ONLY Voice & Video Background) -->
-  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="settings-sheet">
-      <div class="modal-head">
-        <div>
-          <div class="modal-kicker">Player preferences</div>
-          <h2>Settings</h2>
-        </div>
-        <button id="closeSettingsBtn" class="icon-btn" aria-label="Close settings">
-          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg>
-        </button>
-      </div>
-
-      <div class="setting-block">
-        <div class="setting-label">Video background</div>
-        <div class="bg-toggle-row" role="group" aria-label="Video background color">
-          <button type="button" id="bgBlackBtn" class="bg-choice active">
-            <span class="bg-swatch black"></span>
-            Black
-          </button>
-          <button type="button" id="bgWhiteBtn" class="bg-choice">
-            <span class="bg-swatch white"></span>
-            White
-          </button>
-        </div>
-      </div>
-
-      <div class="setting-block">
-        <div class="setting-row-inline">
-          <span class="setting-label">Voiceover</span>
-          <label class="switch">
-            <input type="checkbox" id="voiceEnabledInput" checked />
-            <span class="switch-track"></span>
-          </label>
-        </div>
-      </div>
-
-      <label class="field">
-        <span>Neural Voice</span>
-        <select id="voiceSelect">
-          <option value="en-GB-RyanNeural">Ryan — Calm explainer (UK · fast)</option>
-          <option value="en-US-AriaNeural">Aria — Clear &amp; warm (US · fast)</option>
-          <option value="en-US-JennyNeural">Jenny — Natural (US)</option>
-          <option value="en-US-GuyNeural">Guy — Conversational (US)</option>
-          <option value="en-GB-SoniaNeural">Sonia — Soft &amp; clear (UK)</option>
-          <option value="en-IN-NeerjaNeural">Neerja — Natural (India)</option>
-          <option value="en-IN-PrabhatNeural">Prabhat — Natural (India)</option>
-        </select>
-      </label>
-
-      <label class="field">
-        <span>Voice Speed</span>
-        <select id="voiceRateSelect">
-          <option value="0.85">0.85× — Relaxed</option>
-          <option value="1">1.0× — Normal</option>
-          <option value="1.15">1.15× — Crisp</option>
-          <option value="1.3">1.3× — Fast</option>
-        </select>
-      </label>
-
-      <div class="settings-actions">
-        <button type="button" id="testVoiceBtn" class="ghost-btn">Test Voice</button>
-        <span id="settingsSavedMsg" class="saved-msg"></span>
-        <button type="button" id="saveSettingsBtn" class="btn primary">Save</button>
-      </div>
-    </div>
-  </div>
 
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script src="diagrams.js"></script>

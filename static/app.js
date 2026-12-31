@@ -145,15 +145,7 @@
   const tabDailyBtn = document.getElementById("tabDailyBtn");
   const tabRandomBtn = document.getElementById("tabRandomBtn");
 
-  // Settings DOM (ONLY Voice & Video Background)
-  const settingsModal = document.getElementById("settingsModal");
-  const bgBlackBtn = document.getElementById("bgBlackBtn");
-  const bgWhiteBtn = document.getElementById("bgWhiteBtn");
-  const voiceEnabledInput = document.getElementById("voiceEnabledInput");
-  const voiceSelect = document.getElementById("voiceSelect");
-  const voiceRateSelect = document.getElementById("voiceRateSelect");
-  const settingsSavedMsg = document.getElementById("settingsSavedMsg");
-  let draftBg = prefs.videoBg;
+  // Simple video only
 
   function renderProgress() {
     const hm = buildHeatmap(112);
@@ -451,72 +443,8 @@
     if (e.target.id === "videoModal" && window.MathlePlayer) window.MathlePlayer.close();
   });
 
-  // Settings — ONLY Neural Voice & Video Background (Black / White)
-  const testAudio = new Audio();
-
-  function syncBgButtons() {
-    bgBlackBtn.classList.toggle("active", draftBg !== "white");
-    bgWhiteBtn.classList.toggle("active", draftBg === "white");
-  }
-  bgBlackBtn.addEventListener("click", () => { draftBg = "black"; syncBgButtons(); });
-  bgWhiteBtn.addEventListener("click", () => { draftBg = "white"; syncBgButtons(); });
-
-  function openSettings() {
-    settingsSavedMsg.textContent = "";
-    draftBg = prefs.videoBg === "white" ? "white" : "black";
-    syncBgButtons();
-    voiceEnabledInput.checked = Boolean(prefs.voiceEnabled);
-    voiceSelect.value = prefs.neuralVoice || "en-GB-RyanNeural";
-    voiceRateSelect.value = String(prefs.voiceRate || 1);
-    settingsModal.classList.remove("hidden");
-  }
-
-  document.getElementById("settingsBtn").addEventListener("click", openSettings);
-  document.getElementById("closeSettingsBtn").addEventListener("click", () => settingsModal.classList.add("hidden"));
-  settingsModal.addEventListener("click", (e) => { if (e.target === settingsModal) settingsModal.classList.add("hidden"); });
-
-  document.getElementById("testVoiceBtn").addEventListener("click", async () => {
-    const btn = document.getElementById("testVoiceBtn");
-    const orig = btn.textContent;
-    btn.textContent = "Loading…";
-    btn.disabled = true;
-    try {
-      const p = new URLSearchParams({
-        text: "Let's see how this proof clicks cleanly into place.",
-        voice: voiceSelect.value || "en-GB-RyanNeural",
-        rate: String(Number(voiceRateSelect.value) || 1),
-      });
-      const resp = await fetch("/api/tts?" + p.toString());
-      if (!resp.ok) throw new Error("TTS unavailable");
-      const blob = await resp.blob();
-      testAudio.pause();
-      testAudio.src = URL.createObjectURL(blob);
-      await testAudio.play();
-    } catch (_) {
-      settingsSavedMsg.textContent = "Voice unavailable right now";
-    } finally {
-      btn.textContent = orig;
-      btn.disabled = false;
-    }
-  });
-
-  document.getElementById("saveSettingsBtn").addEventListener("click", () => {
-    prefs = {
-      videoBg: draftBg === "white" ? "white" : "black",
-      voiceEnabled: Boolean(voiceEnabledInput.checked),
-      neuralVoice: voiceSelect.value || "en-GB-RyanNeural",
-      voiceRate: Number(voiceRateSelect.value) || 1,
-    };
-    savePrefs();
-    if (window.MathlePlayer) window.MathlePlayer.updatePrefs(prefs);
-    settingsSavedMsg.textContent = "Saved";
-  });
-
   window.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
-      if (window.MathlePlayer) window.MathlePlayer.close();
-      settingsModal.classList.add("hidden");
-    }
+    if (e.key === "Escape" && window.MathlePlayer) window.MathlePlayer.close();
   });
 
   if (!IS_TAURI && "serviceWorker" in navigator) {

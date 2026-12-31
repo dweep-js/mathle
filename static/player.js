@@ -1283,83 +1283,13 @@
     dom.svg = document.getElementById("playerSvg");
     dom.eqBox = document.getElementById("playerEquation");
     dom.caption = document.getElementById("playerCaption");
-    dom.stepDots = document.getElementById("playerStepDots");
-    dom.stepBadge = document.getElementById("playerStepBadge");
-    dom.fpsBadge = document.getElementById("playerFpsBadge");
     dom.playBtn = document.getElementById("playerPlayBtn");
-    dom.prevBtn = document.getElementById("playerPrevBtn");
-    dom.nextBtn = document.getElementById("playerNextBtn");
-    dom.scrub = document.getElementById("playerScrub");
-    dom.timeLbl = document.getElementById("playerTime");
-    dom.speedBtn = document.getElementById("playerSpeedBtn");
-    dom.voiceBtn = document.getElementById("playerVoiceBtn");
-    dom.bgBtn = document.getElementById("playerBgBtn");
-    dom.fsBtn = document.getElementById("playerFsBtn");
     dom.title = document.getElementById("videoTitle");
     dom.statusTag = document.getElementById("videoStatusTag");
-    dom.ansChip = document.getElementById("modalAnswerChip");
-    dom.exploreBar = document.getElementById("playerExploreBar");
-    dom.exploreLbl = document.getElementById("playerExploreLabel");
-    dom.exploreInput = document.getElementById("playerExploreInput");
-    dom.exploreVal = document.getElementById("playerExploreValue");
-    dom.exploreReset = document.getElementById("playerExploreReset");
 
     dom.playBtn.addEventListener("click", togglePlay);
     dom.svg.parentElement.addEventListener("click", togglePlay);
     dom.svg.parentElement.title = "Click to play / pause (Space)";
-    dom.prevBtn.addEventListener("click", () => jumpStep(-1));
-    dom.nextBtn.addEventListener("click", () => jumpStep(1));
-    dom.scrub.addEventListener("input", () => {
-      stopSpeech();
-      exploreVal = null;
-      curTime = (Number(dom.scrub.value) / 1000) * totalTime;
-      renderFrame(true);
-    });
-    if (dom.exploreInput) {
-      dom.exploreInput.addEventListener("input", () => {
-        if (!scene || !scene.explore) return;
-        pauseLoop();
-        exploreVal = Number(dom.exploreInput.value);
-        dom.exploreVal.textContent = scene.explore.format(exploreVal);
-        renderFrame(false);
-      });
-    }
-    if (dom.exploreReset) {
-      dom.exploreReset.addEventListener("click", () => {
-        exploreVal = null;
-        if (scene && scene.explore) {
-          dom.exploreInput.value = String(scene.explore.value);
-          dom.exploreVal.textContent = "Live animation mode";
-        }
-        renderFrame(false);
-      });
-    }
-    const speeds = [0.75, 1, 1.25, 1.5, 2];
-    dom.speedBtn.addEventListener("click", () => {
-      speed = speeds[(speeds.indexOf(speed) + 1) % speeds.length];
-      dom.speedBtn.textContent = `${speed}×`;
-    });
-    dom.voiceBtn.addEventListener("click", () => {
-      prefs.voiceEnabled = !prefs.voiceEnabled;
-      syncQuickButtons();
-      if (!prefs.voiceEnabled) stopSpeech();
-      else speakCurrentStep();
-      if (onPrefsChange) onPrefsChange(prefs);
-    });
-    dom.bgBtn.addEventListener("click", () => {
-      prefs.videoBg = prefs.videoBg === "white" ? "black" : "white";
-      applyTheme();
-      if (activeQ) {
-        scene = buildScene(dom.svg, activeQ.visual, activeQ, THEMES[prefs.videoBg] || THEMES.black);
-        syncExploreBar();
-        renderFrame(true);
-      }
-      if (onPrefsChange) onPrefsChange(prefs);
-    });
-    dom.fsBtn.addEventListener("click", () => {
-      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-      else if (dom.stage.requestFullscreen) dom.stage.requestFullscreen().catch(() => {});
-    });
 
     // Keyboard shortcuts while player modal is open
     window.addEventListener("keydown", (e) => {
@@ -1367,11 +1297,6 @@
       const tag = (e.target && e.target.tagName) || "";
       if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
       if (e.code === "Space") { e.preventDefault(); togglePlay(); }
-      else if (e.key === "ArrowRight") { e.preventDefault(); jumpStep(1); }
-      else if (e.key === "ArrowLeft") { e.preventDefault(); jumpStep(-1); }
-      else if (e.key.toLowerCase() === "m") { dom.voiceBtn.click(); }
-      else if (e.key.toLowerCase() === "b") { dom.bgBtn.click(); }
-      else if (e.key.toLowerCase() === "f") { dom.fsBtn.click(); }
     });
     dom.bound = true;
   }
@@ -1456,14 +1381,16 @@
     }
     scene.update(progress, idx, stepLocal, exploreVal);
 
-    // Smooth real-time progress fill inside the active step pill!
-    Array.from(dom.stepDots.children).forEach((dot, i) => {
-      const fill = dot.querySelector(".step-dot-fill");
-      if (!fill) return;
-      if (i < idx) fill.style.width = "100%";
-      else if (i === idx) fill.style.width = `${(stepLocal * 100).toFixed(1)}%`;
-      else fill.style.width = "0%";
-    });
+    // step dots removed in simple mode
+    if (dom.stepDots) {
+      Array.from(dom.stepDots.children).forEach((dot, i) => {
+        const fill = dot.querySelector(".step-dot-fill");
+        if (!fill) return;
+        if (i < idx) fill.style.width = "100%";
+        else if (i === idx) fill.style.width = `${(stepLocal * 100).toFixed(1)}%`;
+        else fill.style.width = "0%";
+      });
+    }
 
     const T = THEMES[prefs.videoBg === "white" ? "white" : "black"];
     if (idx !== activeStep || forceText) {
@@ -1472,8 +1399,8 @@
       const st = steps[idx];
       renderEquation(dom.eqBox, st.eq || "", T);
       dom.caption.textContent = st.say || "";
-      dom.stepBadge.textContent = `Step ${idx + 1} of ${steps.length}`;
-      Array.from(dom.stepDots.children).forEach((dot, i) => {
+      if (dom.stepBadge) dom.stepBadge.textContent = `Step ${idx + 1} of ${steps.length}`;
+      if (dom.stepDots) Array.from(dom.stepDots.children).forEach((dot, i) => {
         dot.classList.toggle("active", i === idx);
         dot.classList.toggle("done", i < idx);
       });
@@ -1481,8 +1408,8 @@
       if (changed && playing) speakCurrentStep();
     }
 
-    dom.scrub.value = String(Math.round(progress * 1000));
-    dom.timeLbl.textContent = `${fmtTime(curTime)} / ${fmtTime(totalTime)}`;
+    if (dom.scrub) dom.scrub.value = String(Math.round(progress * 1000));
+    if (dom.timeLbl) dom.timeLbl.textContent = `${fmtTime(curTime)} / ${fmtTime(totalTime)}`;
   }
 
   function tick(ts) {
@@ -1567,12 +1494,8 @@
       curTime = 0;
       dom.title.textContent = q.title || "Visual Walkthrough";
       dom.statusTag.textContent = `${q.chapter || "Mathle"} · Guided Proof`;
-      dom.ansChip.textContent = answerDisplay ? `Answer: ${answerDisplay}` : "Walkthrough";
-      dom.fpsBadge.textContent = "Live";
-      buildStepDots(steps.length);
       applyTheme();
       scene = buildScene(dom.svg, q.visual, q, THEMES[prefs.videoBg === "white" ? "white" : "black"]);
-      syncExploreBar();
       dom.modal.classList.remove("hidden");
       prefetchAllSteps(q);
       renderFrame(true);

@@ -6,7 +6,7 @@
 (function () {
   const VW = 960;
   const VH = 540;
-  const STEP_SEC = 4.2;
+  const STEP_SEC = 8.5; // unhurried, deep 3B1B-style pacing (~50–68s per walkthrough)
 
   const THEMES = {
     black: {
@@ -979,7 +979,7 @@
         holdTimer = setTimeout(() => {
           if (myToken !== audioToken) return;
           waitingForAudioEnd = false;
-        }, 320);
+        }, 480);
       };
       audioEl.onerror = () => {
         if (myToken !== audioToken) return;

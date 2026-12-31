@@ -83,19 +83,31 @@ def _gen_limit_sinc(rng):
         "steps": [
             {
                 "eq": f"lim(x→0)  sin({a}x) / ({b}x)",
-                "say": f"We want the limit as x approaches zero of sine of {a} x, divided by {b} x, with x in radians.",
+                "say": f"Let's take a slow look at what we're asked: as x gets tiny, approaching zero in radians, what happens to sine of {a} x divided by {b} x?",
+            },
+            {
+                "eq": "0 / 0  (indeterminate form)",
+                "say": "If we try plugging in x equals zero directly, both the top and bottom become zero. Zero over zero doesn't mean the answer is zero or undefined — it means we need to compare how fast the top and bottom shrink.",
             },
             {
                 "eq": "lim(θ→0)  sin(θ) / θ  =  1",
-                "say": "On the unit circle, as angle theta shrinks to zero, the vertical sine segment and the curved arc become practically identical, so their ratio approaches one.",
+                "say": "Here is the key geometric picture. On a unit circle, for a tiny angle theta in radians, the straight vertical height sine theta and the curved arc length theta are nearly identical. As theta shrinks, their ratio locks onto one.",
             },
             {
-                "eq": f"= ({a}/{b}) · sin({a}x) / ({a}x)",
-                "say": f"Let's match the denominator to the angle inside sine by pulling out the fraction {a} over {b}.",
+                "eq": f"Why match the angle?  Inside sin we have {a}x",
+                "say": f"Notice the trap: our sine function has {a} x inside, while the denominator only has {b} x. We can only use the ratio equals one rule when the denominator matches the exact angle inside sine.",
             },
             {
-                "eq": f"= ({a}/{b}) · 1  =  {ans}",
-                "say": f"As x goes to zero, sine of {a} x over {a} x snaps cleanly to one. That leaves us with the final answer, {ans.replace('/', ' over ')}.",
+                "eq": f"Multiply by ({a}/{a}):  ({a}/{b}) · sin({a}x) / ({a}x)",
+                "say": f"So we multiply top and bottom by {a} — which equals one and changes nothing — then pull {a} over {b} out front. Now the angle inside sine and its denominator are both {a} x.",
+            },
+            {
+                "eq": f"As x → 0:   {a}x → 0   ⇒   sin({a}x) / ({a}x) → 1",
+                "say": f"As x creeps toward zero, {a} x also creeps toward zero. So the entire fraction sine of {a} x over {a} x smoothly collapses to one, leaving just the constant factor.",
+            },
+            {
+                "eq": f"Answer  =  {a}/{b}  =  {ans}",
+                "say": f"Intuitively, sine of {a} x grows {a} times faster than x near zero, while {b} x grows {b} times faster — so their ratio settles at {ans.replace('/', ' over ')}.",
             },
         ],
         "visual": {"type": "limit_sinc", "a": a, "b": b},
@@ -127,19 +139,31 @@ def _gen_derivative_tangent(rng):
         "steps": [
             {
                 "eq": f"y = {a_str}x² {b_str}{c_str}",
-                "say": "The slope of the tangent line at any point is simply the instantaneous rate of change, which is the derivative.",
+                "say": f"We want the steepness — the slope of the tangent line — touching this parabola right at x equals {x0}.",
+            },
+            {
+                "eq": "m_secant = [f(x₀ + h) − f(x₀)] / h",
+                "say": "Why can't we use the ordinary slope formula at one point? Because a single point gives zero over zero. Instead, we take a second point a tiny step h away and draw a secant line through both.",
+            },
+            {
+                "eq": "As h → 0,  secant  →  tangent",
+                "say": "Watch the yellow line in the diagram rotate as Q slides closer to P. When h shrinks toward zero, the secant settles onto the exact tangent line — that limit is the derivative.",
+            },
+            {
+                "eq": f"d/dx(x²) = 2x,   d/dx(x) = 1,   d/dx(c) = 0",
+                "say": "The power rule tells us why each term changes: x squared grows twice as fast as x, a linear term has constant slope, and adding a constant only shifts the curve up or down without tilting it at all.",
             },
             {
                 "eq": f"dy/dx  =  {2*a}x {b_d}",
-                "say": f"Using the power rule, bring the exponent two down to get {2*a} x, and the derivative of the linear term is {b}. The constant vanishes.",
+                "say": f"Applying that term by term gives {2*a} x {'plus' if b > 0 else 'minus'} {abs(b)}. This single formula gives the tangent slope at every point on the parabola.",
             },
             {
-                "eq": f"At x = {x0}:  {2*a}({x0}) {b_d}",
-                "say": f"Now substitute x equals {x0} into the derivative to zoom straight in on the tangent at that exact point.",
+                "eq": f"At x = {x0}:   {2*a}({x0}) {b_d}  =  {2*a*x0} {b_d}",
+                "say": f"Now we plug in our specific location, x equals {x0}. Multiply {2*a} by {x0} to get {2*a*x0}, then combine with {b}.",
             },
             {
-                "eq": f"Slope  =  {slope}",
-                "say": f"Simplifying gives a tangent slope of {slope}.",
+                "eq": f"Tangent slope  =  {slope}",
+                "say": f"That leaves an exact slope of {slope}. Notice the constant term never mattered — shifting a curve vertically never changes its tilt.",
             },
         ],
         "visual": {"type": "derivative", "a": a, "b": b, "c": c, "x0": x0, "slope": slope},
@@ -164,19 +188,31 @@ def _gen_quadratic_equal(rng):
         "steps": [
             {
                 "eq": f"x² − {2*m}x + k = 0",
-                "say": "A parabola has two equal real roots at the exact moment its vertex kisses the x-axis.",
+                "say": "Let's picture what real roots mean before doing any algebra. A root is simply an x-value where the parabola crosses the horizontal x-axis.",
+            },
+            {
+                "eq": "2 crossings  →  1 touch  →  0 crossings",
+                "say": "Changing k shifts the whole parabola straight up or down without altering its shape. If it sits too low, it cuts the axis twice; too high, and it misses completely. Equal real roots happen at the exact moment the vertex kisses the x-axis.",
+            },
+            {
+                "eq": "x = [−b ± √(b² − 4ac)] / 2a",
+                "say": "Look at the quadratic formula. Those two roots split symmetrically around the vertex because of the plus-or-minus square root. To merge them into one repeated root, that entire square root must vanish.",
             },
             {
                 "eq": "Δ = b² − 4ac = 0",
-                "say": "Algebraically, that happens when the discriminant, b squared minus 4 a c, equals zero.",
+                "say": "That's why we set the discriminant — the piece inside the square root — equal to zero. It isn't an arbitrary rule; it literally turns plus-or-minus zero into a single point.",
             },
             {
-                "eq": f"(−{2*m})² − 4(1)(k) = 0  ⇒  {4*m*m} = 4k",
-                "say": f"Here b is negative {2*m} and a is one, so {4*m*m} minus 4 k equals zero.",
+                "eq": f"a = 1,   b = −{2*m},   c = k",
+                "say": f"Reading off our coefficients carefully: a is one, b is minus {2*m} (keep the minus sign!), and c is our unknown k.",
             },
             {
-                "eq": f"k = {k}   (vertex at ({m}, 0))",
-                "say": f"Dividing both sides by four gives k equals {k}. Notice the vertex touches the x-axis right at x equals {m}.",
+                "eq": f"(−{2*m})² − 4(1)(k) = 0   ⇒   {4*m*m} = 4k",
+                "say": f"Squaring negative {2*m} gives positive {4*m*m}, so {4*m*m} minus 4 k equals zero, meaning 4 k must equal {4*m*m}.",
+            },
+            {
+                "eq": f"k = {k}   ⇒   (x − {m})² = 0",
+                "say": f"Dividing by four gives k equals {k}. As a quick sanity check, plugging {k} back in factors cleanly into x minus {m} all squared — a perfect double root right at x equals {m}.",
             },
         ],
         "visual": {"type": "quadratic", "m": m, "k": k},
@@ -220,19 +256,31 @@ def _gen_complex_powers(rng):
         "steps": [
             {
                 "eq": f"i^{base} + i^{base + 1}",
-                "say": "On the Argand plane, multiplying by i simply rotates a vector ninety degrees counter-clockwise.",
+                "say": f"Huge exponents like {base} look scary until you stop thinking of i as a mystery symbol and start seeing it geometrically on the complex plane.",
             },
             {
-                "eq": "i⁴ = 1   (full 360° loop)",
-                "say": "Four rotations bring you straight back to one, so only the remainder when dividing each exponent by four matters.",
+                "eq": "× i   =   90° counter-clockwise turn",
+                "say": "Every time you multiply a complex number by i, you simply rotate its arrow ninety degrees counter-clockwise around the origin without changing its length.",
             },
             {
-                "eq": f"{base} ≡ {r1} (mod 4),   {base+1} ≡ {r2} (mod 4)",
-                "say": f"Dividing by four gives remainders {r1} and {r2}.",
+                "eq": "i¹ = i,   i² = −1,   i³ = −i,   i⁴ = 1",
+                "say": "Watch the arrow loop around the unit circle: one turn lands at i, two turns reach minus one, three reach minus i, and four quarter-turns bring you right back home to positive one.",
             },
             {
-                "eq": f"Result  =  {disp}",
-                "say": f"Adding the two vectors tip to tail on the unit circle gives {disp.replace('−', 'minus ')}.",
+                "eq": "Why mod 4?   Full loops multiply by 1",
+                "say": "Because every group of four rotations equals one, multiplying by i four hundred times or two thousand times changes nothing at all. Only the leftover remainder after dividing by four actually matters.",
+            },
+            {
+                "eq": f"{base} mod 4 = {r1},    {base + 1} mod 4 = {r2}",
+                "say": f"A neat shortcut: since one hundred is divisible by four, just check the last two digits. Dividing {base} by four leaves remainder {r1}, and the next power leaves remainder {r2}.",
+            },
+            {
+                "eq": f"i^{r1} + i^{r2}  =  {disp}",
+                "say": f"Now swap each term for its spot on the unit circle and add them vector-style — horizontal with horizontal, vertical with vertical. That gives {disp.replace('−', 'minus ')}.",
+            },
+            {
+                "eq": f"Answer:   {disp}",
+                "say": f"Quick check: consecutive powers of i are always ninety degrees apart, so their sum sits on a diagonal of the unit square — confirming {disp.replace('−', 'minus ')}.",
             },
         ],
         "visual": {"type": "complex", "r1": r1, "r2": r2, "re": re_s, "im": im_s, "base": base},
@@ -257,20 +305,28 @@ def _gen_parabola_focal(rng):
         "answer_numeric": float(x_val),
         "steps": [
             {
-                "eq": f"y² = {4*a}x   ⇒   a = {a}",
-                "say": f"Compare y squared equals {4*a} x with the standard form 4 a x, so a equals {a}. The focus sits at {a}, zero, and the directrix is the vertical line x equals minus {a}.",
+                "eq": f"y² = {4*a}x   (standard form: y² = 4ax)",
+                "say": "You might be tempted to compute y and run the distance formula — that gets messy fast! Instead, use the actual geometric reason a parabola exists.",
             },
             {
-                "eq": "PF = PM = x + a",
-                "say": "By definition of a parabola, the distance from point P to the focus always equals its horizontal distance to the directrix, which is x plus a.",
+                "eq": f"4a = {4*a}   ⇒   a = {a}",
+                "say": f"Matching y squared equals {4*a} x with the standard form 4 a x gives a equals {a}. That immediately pins down two hidden landmarks: the focus sits at {a}, zero, and the vertical directrix line sits at x equals minus {a}.",
             },
             {
-                "eq": f"x + {a} = {focal}",
-                "say": f"Plug in our focal distance of {focal} to get x plus {a} equals {focal}.",
+                "eq": "Definition of a parabola:   PF = PM",
+                "say": "Why is the directrix so helpful? Because a parabola is literally defined as the set of all points whose distance to the focus F equals their straight horizontal distance to the directrix line M.",
             },
             {
-                "eq": f"x = {x_val}",
-                "say": f"Subtracting {a} gives x equals {x_val}.",
+                "eq": f"PM = x − (−{a}) = x + {a}",
+                "say": f"To reach the vertical wall x equals minus {a} from a point at x-coordinate x, you travel x units back to the y-axis, plus another {a} units past it — a total straight distance of x plus {a}.",
+            },
+            {
+                "eq": f"PF = {focal}   ⇒   x + {a} = {focal}",
+                "say": f"Because PF and PM are always identical, we can skip the square root completely and simply set x plus {a} equal to the given focal distance of {focal}.",
+            },
+            {
+                "eq": f"x = {focal} − {a}  =  {x_val}",
+                "say": f"Subtracting {a} from both sides immediately gives x equals {x_val}. Geometry just saved us half a page of algebra.",
             },
         ],
         "visual": {"type": "parabola", "a": a, "x_val": x_val},
@@ -301,19 +357,27 @@ def _gen_line_dist(rng):
         "steps": [
             {
                 "eq": f"Line:  {a}x {b_s} {c_s} = 0",
-                "say": f"Every straight line hides a perpendicular normal vector formed by its x and y coefficients: {a}, {b}.",
+                "say": f"We want the shortest possible straight-line distance from the point {x1}, {y1} down to this line. Shortest always means meeting the line at a crisp ninety-degree right angle.",
+            },
+            {
+                "eq": f"Normal vector:  n = ({a}, {b})",
+                "say": f"Here's the magic behind the line equation: the coefficients in front of x and y, namely {a} and {b}, automatically point straight perpendicular to the line.",
+            },
+            {
+                "eq": f"Length |n| = √({a}² + {b}²) = √{a*a + b*b} = 5",
+                "say": f"Why do we divide by square root of a squared plus b squared? Because we want to scale that normal vector down to length one, turning it into a unit ruler.",
             },
             {
                 "eq": "d = |ax₁ + by₁ + c| / √(a² + b²)",
-                "say": "The shortest distance is the projection of the point onto that unit normal vector.",
+                "say": "When you plug the point into the left side of the line equation, you measure how far off the line it sits in stretched units. Dividing by the normal vector's length converts it into real geometric units — and absolute value keeps distance positive.",
             },
             {
-                "eq": f"d = |{a}({x1}) + ({b})({y1}) + ({c})| / √({a}² + {b}²)",
-                "say": f"Plugging in point {x1}, {y1} gives a numerator of {5*d} and a normal length of five.",
+                "eq": f"|{a}({x1}) + ({b})({y1}) + ({c})| = |{a*x1 + b*y1 + c}| = {5*d}",
+                "say": f"Let's evaluate carefully: {a} times {x1}, plus {b} times {y1}, plus {c}, gives {a*x1 + b*y1 + c}. Taking the absolute value gives {5*d}.",
             },
             {
                 "eq": f"d = {5*d} / 5  =  {d} units",
-                "say": f"Dividing {5*d} by five gives a clean perpendicular distance of {d} units.",
+                "say": f"Dividing by the normal length of five leaves an exact perpendicular distance of {d} units.",
             },
         ],
         "visual": {"type": "line_dist", "a": a, "b": b, "c": c, "x1": x1, "y1": y1, "d": d},
@@ -341,20 +405,28 @@ def _gen_infinite_gp(rng):
         "answer_numeric": float(s_inf),
         "steps": [
             {
-                "eq": f"a = {a},   r = {r_num}/{r_den}",
-                "say": f"Here the first term a is {a}, and each slice multiplies by the common ratio {r_num} over {r_den}.",
+                "eq": f"S = {a} + {t2} + {t3} + …",
+                "say": "How can infinitely many positive numbers add up to one finite total? Because each new slice only takes a fixed fraction of what remains — just like tiling a square with smaller and smaller rectangles.",
             },
             {
-                "eq": "S∞ = a / (1 − r)   for |r| < 1",
-                "say": "Since the magnitude of r is less than one, infinitely many shrinking rectangles fit neatly inside a finite limit: a divided by one minus r.",
+                "eq": f"First term a = {a},   ratio r = {r_num}/{r_den}",
+                "say": f"Let's verify this really is a geometric progression: starting at {a}, multiplying by {r_num} over {r_den} produces {t2.replace('/', ' over ')}, and multiplying again produces {t3.replace('/', ' over ')}.",
             },
             {
-                "eq": f"S∞ = {a} / (1 − {r_num}/{r_den}) = {a} / ({r_den - r_num}/{r_den})",
-                "say": f"One minus {r_num} over {r_den} equals {r_den - r_num} over {r_den}.",
+                "eq": f"Why does it converge?   |r| = {r_num}/{r_den} < 1",
+                "say": "If r were one or bigger, terms would never shrink and the sum would blow up to infinity. Because the size of r is strictly less than one, each piece vanishes toward zero fast enough for the total to settle down.",
             },
             {
-                "eq": f"S∞ = {s_inf}",
-                "say": f"Dividing {a} by that fraction gives an exact infinite sum of {s_inf}.",
+                "eq": "S − r·S = a   ⇒   S(1 − r) = a",
+                "say": "Here is the clever trick behind the formula. Multiply the whole infinite sum by r: every term shifts one place to the right. When you subtract that shifted copy from the original sum, infinitely many terms cancel out, leaving only the very first term a!",
+            },
+            {
+                "eq": f"S∞ = a / (1 − r)  =  {a} / (1 − {r_num}/{r_den})",
+                "say": f"Divide both sides by one minus r. First compute one minus {r_num} over {r_den}, which equals {r_den - r_num} over {r_den}.",
+            },
+            {
+                "eq": f"S∞ = {a} · ({r_den}/{r_den - r_num})  =  {s_inf}",
+                "say": f"Dividing by a fraction means multiplying by its reciprocal, {r_den} over {r_den - r_num}. That simplifies cleanly to an exact infinite sum of {s_inf}.",
             },
         ],
         "visual": {"type": "infinite_gp", "a": a, "r": r_num / r_den, "s_inf": s_inf},
@@ -379,20 +451,28 @@ def _gen_odd_squares(rng):
         "answer_numeric": float(ans),
         "steps": [
             {
-                "eq": f"1 + 3 + 5 + … + {last}",
-                "say": "Watch what happens when you build this sum out of unit square tiles.",
+                "eq": f"1 + 3 + 5 + … + {last}   ({n} odd terms)",
+                "say": f"Adding {n} odd numbers one by one would be slow and error-prone. Watch what happens when we trade pure arithmetic for geometry.",
             },
             {
-                "eq": "1 = 1²,   1+3 = 2²,   1+3+5 = 3²",
-                "say": "Each consecutive odd number wraps snugly around the previous square as an L-shaped layer with no gaps.",
+                "eq": "Start with 1 square  →  area = 1²",
+                "say": "Picture a single yellow unit square representing the number one. Its area is one squared.",
             },
             {
-                "eq": f"1 + 3 + … + (2n − 1) = n²   (n = {n})",
-                "say": f"So adding the first {n} odd numbers builds a complete {n} by {n} square.",
+                "eq": "Wrap 3 around it  →  2 × 2 = 4",
+                "say": "Now add three squares as an L-shaped border along the top and right edge. Why three? One goes on top, one on the right, and one fills the new corner — making a perfect two-by-two square!",
             },
             {
-                "eq": f"Sum = {n}² = {ans}",
-                "say": f"{n} squared equals {ans}.",
+                "eq": "Wrap 5, then 7  →  3², 4² …",
+                "say": "Every time you grow a k-by-k square by one unit along both sides, you add k tiles on top, k tiles on the right, plus one corner tile — that's two k plus one, the exact next odd number!",
+            },
+            {
+                "eq": f"After {n} layers  →  {n} × {n} square",
+                "say": f"Because our sum has {n} consecutive odd terms ending at {last}, wrapping all {n} L-shaped layers builds a solid {n}-by-{n} square with zero gaps.",
+            },
+            {
+                "eq": f"Total = {n}²  =  {ans}",
+                "say": f"Computing {n} squared gives {ans}. That's also why the formula matches the arithmetic series average: first plus last divided by two times {n}.",
             },
         ],
         "visual": {"type": "odd_squares", "n": min(n, 8), "real_n": n, "ans": ans},
@@ -424,19 +504,27 @@ def _gen_circle_radius(rng):
         "steps": [
             {
                 "eq": f"x² + y² {gx_s} {fy_s} {c_s} = 0",
-                "say": "Let's turn this expanded equation back into a clean geometric circle by completing the square.",
+                "say": "Right now the circle's center and radius are hidden inside this expanded algebra. Our goal is to reshape it into standard form so we can literally read the geometry off the page.",
             },
             {
-                "eq": f"Center = ({h}, {k})",
-                "say": f"Half the x and y coefficients and flip their signs: the center moves straight to {h}, {k}.",
+                "eq": "Target:   (x − h)² + (y − k)² = r²",
+                "say": "Why does standard form reveal a circle? Because the left side is just the Pythagorean theorem squared: the distance squared from any point x, y to the center h, k equals r squared.",
             },
             {
-                "eq": f"(x {'−' if h>0 else '+'} {abs(h)})² + (y {'−' if k>0 else '+'} {abs(k)})² = {h*h} + {k*k} − ({c})",
-                "say": f"Adding {h*h} and {k*k} to both sides balances the squares.",
+                "eq": f"Group:   (x² {gx_s}) + (y² {fy_s}) = {-c}",
+                "say": f"First group the x terms together, group the y terms together, and move the constant {c} to the right side, changing its sign to {-c}.",
+            },
+            {
+                "eq": f"Complete squares:  add ({gx//2})² = {h*h} and ({fy//2})² = {k*k}",
+                "say": f"To turn x squared plus {gx} x into a perfect square, take half of {gx} and square it — that's {h*h}. Do the same for y to add {k*k}. Always add the exact same numbers to the right side so the equation stays balanced.",
+            },
+            {
+                "eq": f"(x {'−' if h>0 else '+'} {abs(h)})² + (y {'−' if k>0 else '+'} {abs(k)})² = {h*h + k*k - c}",
+                "say": f"Both sides collapse cleanly: the center sits at {h}, {k}, and the right side simplifies to {-c} plus {h*h} plus {k*k}, which equals {r*r}.",
             },
             {
                 "eq": f"r² = {r*r}   ⇒   r = {r}",
-                "say": f"That simplifies to r squared equals {r*r}, so the radius is exactly {r}.",
+                "say": f"Remember that the right side is radius squared, not the radius itself! Taking the positive square root of {r*r} gives a radius of exactly {r}.",
             },
         ],
         "visual": {"type": "circle", "h": h, "k": k, "r": r},
@@ -462,19 +550,27 @@ def _gen_lattice_paths(rng):
         "steps": [
             {
                 "eq": f"(0, 0)  →  ({cols}, {rows})   [R or U only]",
-                "say": f"Every shortest route from the origin to {cols}, {rows} takes {cols} Right steps and {rows} Up steps.",
+                "say": f"Because the bug can only move Right or Up — never backward — it can never waste a move. Every single valid path must take the exact same total number of steps.",
             },
             {
-                "eq": "Node(i, j) = Node(i−1, j) + Node(i, j−1)",
-                "say": "Each intersection can only be entered from the left or from below, so we just add those two path counts together — Pascal's triangle in disguise.",
+                "eq": f"Exactly {cols} Right moves (R) and {rows} Up moves (U)",
+                "say": f"To raise x from zero to {cols} takes {cols} Right moves, and to raise y from zero to {rows} takes {rows} Up moves. That's {cols + rows} moves in total, every single time.",
+            },
+            {
+                "eq": f"Turn geometry into a word of length {cols + rows}",
+                "say": "Here is the classic counting insight: every path corresponds uniquely to an ordering of R's and U's. For example, all Rights then all Ups is just one such word.",
+            },
+            {
+                "eq": "Why choose instead of permute?",
+                "say": f"If all {cols + rows} moves were different, there would be {cols + rows} factorial orders. But swapping two R's doesn't create a new path, and swapping two U's doesn't either — so we divide out {cols} factorial and {rows} factorial to remove duplicates.",
             },
             {
                 "eq": f"C({cols + rows}, {rows}) = {cols + rows}! / ({cols}! · {rows}!)",
-                "say": f"Equivalently, out of {cols + rows} total moves, choose which {rows} are Up.",
+                "say": f"That's simply '{cols + rows} choose {rows}': out of {cols + rows} slots in your move sequence, pick which {rows} slots get an Up move — the remaining slots are automatically forced to be Right.",
             },
             {
-                "eq": f"Total paths  =  {ans}",
-                "say": f"That gives exactly {ans} distinct shortest paths.",
+                "eq": f"Total shortest paths  =  {ans}",
+                "say": f"Evaluating that binomial coefficient gives exactly {ans} distinct shortest paths from start to goal.",
             },
         ],
         "visual": {"type": "lattice", "cols": cols, "rows": rows, "ans": ans},
@@ -500,10 +596,34 @@ def _gen_trig_double(rng):
         "answer_type": "real",
         "answer_numeric": float(f),
         "steps": [
-            {"eq": f"sin(θ) = {a}/{c}  ⇒  cos(θ) = {b}/{c}", "say": f"Place angle theta inside a right triangle. Using Pythagoras, the adjacent side is {b}, so cosine theta is {b} over {c}."},
-            {"eq": "sin(2θ) = 2 · sin(θ) · cos(θ)", "say": "The double-angle identity splits sine of two theta into twice the product of sine and cosine."},
-            {"eq": f"= 2 · ({a}/{c}) · ({b}/{c}) = {2*a*b}/{c*c}", "say": f"Multiply those fractions together to get {2*a*b} over {c*c}."},
-            {"eq": f"sin(2θ) = {ans}", "say": f"So the exact value of sine two theta is {f.numerator} over {f.denominator}."},
+            {
+                "eq": f"Right triangle ABC:   sin(θ) = {a} / {c}",
+                "say": f"First picture an acute angle theta at vertex A inside a right triangle ABC. Since sine is opposite over hypotenuse, label the vertical side BC as {a} and the diagonal hypotenuse AC as {c}.",
+            },
+            {
+                "eq": f"AB = √({c}² − {a}²) = √({c*c - a*a}) = {b}",
+                "say": f"To find the missing base AB, apply Pythagoras: {c} squared minus {a} squared gives {c*c - a*a}, whose square root is cleanly {b}. That immediately gives cosine theta equals {b} over {c}.",
+            },
+            {
+                "eq": "Flip triangle across AB  →  isosceles ACC′",
+                "say": "Now watch why the double-angle formula is actually true! Mirror triangle ABC across the horizontal base AB to create C prime. The angle at A doubles to two theta, and both slanted sides AC and AC prime have length c.",
+            },
+            {
+                "eq": "Area = ½·base·height  =  ½·c²·sin(2θ)",
+                "say": "Compute the area of this big triangle in two completely different ways. First, using the base CC prime of length two a and height b, the area is a times b. Second, using the included angle formula with sides c and c, it's one half c squared times sine two theta.",
+            },
+            {
+                "eq": "sin(2θ) = 2ab / c² = 2·sin(θ)·cos(θ)",
+                "say": "Set those two areas equal and solve for sine two theta: the twos stay, and you discover why sine of two theta ALWAYS equals two sine theta times cosine theta — not just memorized, proven!",
+            },
+            {
+                "eq": f"= 2 · ({a}/{c}) · ({b}/{c})  =  {2*a*b}/{c*c}",
+                "say": f"Now substitute our exact ratios: two times {a} over {c} times {b} over {c} equals {2*a*b} over {c*c}.",
+            },
+            {
+                "eq": f"sin(2θ)  =  {ans}",
+                "say": f"Reducing to lowest terms gives {f.numerator} over {f.denominator}. Sanity check: since theta is acute, two theta is between zero and one eighty degrees, so sine two theta must be positive and at most one — and indeed it is!",
+            },
         ],
         "visual": {"type": "trig_double", "a": a, "b": b, "c": c},
     }
@@ -530,10 +650,30 @@ def _gen_binomial_coeff(rng):
         "answer_type": "real",
         "answer_numeric": float(coeff),
         "steps": [
-            {"eq": f"T(r+1) = C({n}, r) · ({a}x)^({n}−r) · {b}^r", "say": "Every term in the binomial expansion chooses how many factors contribute x and how many contribute the constant."},
-            {"eq": f"Need x^{power}  ⇒  r = {r}", "say": f"To get x to the power {power}, we must pick the constant {b} exactly {r} times."},
-            {"eq": f"C({n}, {r}) · {a}^{power} · {b}^{r} = {math.comb(n, r)} · {a**power} · {b**r}", "say": f"Remember to raise the coefficient {a} to the power {power} as well."},
-            {"eq": f"Coefficient = {coeff}", "say": f"Multiplying all three factors gives a coefficient of {coeff}."},
+            {
+                "eq": f"({a}x + {b})^{n}  =  {n} identical parentheses",
+                "say": f"Imagine writing out {n} identical copies of {a} x plus {b} side by side. When you expand the product, every term is built by picking one choice — either {a} x or {b} — from each parenthesis and multiplying them together.",
+            },
+            {
+                "eq": f"Goal: x^{power}  ⇒  pick ({a}x) {power}×,  ({b}) {r}×",
+                "say": f"To end up with x to the power {power}, we must pick the {a} x term exactly {power} times, which forces the remaining {r} parentheses to contribute the constant {b}.",
+            },
+            {
+                "eq": f"How many ways?  C({n}, {r}) = {math.comb(n, r)}",
+                "say": f"Why is there a binomial coefficient in front? Because there are {math.comb(n, r)} different ways to choose which {r} of the {n} parentheses hand over the constant {b} — you can read that right off row {n} of Pascal's triangle.",
+            },
+            {
+                "eq": f"Factor from ({a}x)^{power}  =  {a**power} · x^{power}",
+                "say": f"Here is the classic mistake to avoid: the exponent {power} applies to the ENTIRE term {a} x, not just x alone. So {a} raised to {power} gives {a**power}.",
+            },
+            {
+                "eq": f"Factor from {b}^{r}  =  {b**r}",
+                "say": f"And the {r} copies of {b} multiply together to give {b**r}.",
+            },
+            {
+                "eq": f"Coeff = {math.comb(n, r)} × {a**power} × {b**r}  =  {coeff}",
+                "say": f"Multiply all three pieces together — ways to choose, power of {a}, and power of {b} — to get an exact coefficient of {coeff}.",
+            },
         ],
         "visual": {"type": "binomial", "n": n, "r": r, "a": a, "b": b},
     }
@@ -565,10 +705,30 @@ def _gen_cond_prob_dice(rng):
         "answer_type": "real",
         "answer_numeric": float(f),
         "steps": [
-            {"eq": f"6 × 6 grid = 36 total outcomes", "say": "Start with all thirty-six equally likely pairs on a six-by-six dice grid."},
-            {"eq": f"Condition sum ≥ {min_sum}  ⇒  {cond} tiles survive", "say": f"Knowing the sum is at least {min_sum} shrinks our entire sample space down to just {cond} outcomes."},
-            {"eq": f"Tiles containing a 6:  {both}", "say": f"Out of those {cond} surviving tiles, exactly {both} contain at least one six."},
-            {"eq": f"P = {both}/{cond} = {ans}", "say": f"So the conditional probability simplifies to {f.numerator} over {f.denominator}."},
+            {
+                "eq": "6 × 6 grid  =  36 equally likely pairs",
+                "say": "With two fair dice, treat die one and die two as distinct — say a red die and a blue die. That gives a neat six-by-six grid of thirty-six equally likely outcomes.",
+            },
+            {
+                "eq": "Why NOT divide by 36?",
+                "say": f"This is the heart of conditional probability! We are told the sum is already at least {min_sum}. Once you know that fact, every smaller sum becomes impossible — so we throw them out and shrink the whole universe.",
+            },
+            {
+                "eq": f"Keep only sum ≥ {min_sum}:  {cond} surviving tiles",
+                "say": f"Watch the grey tiles fade away in the grid. Counting every remaining colored square with sum at least {min_sum} leaves exactly {cond} possible outcomes in our new sample space.",
+            },
+            {
+                "eq": f"Among those {cond}, how many contain a 6?",
+                "say": "Remember to only search INSIDE the surviving region — don't accidentally count pairs with a six whose sum was too small.",
+            },
+            {
+                "eq": f"Gold tiles (has at least one 6)  =  {both}",
+                "say": f"Counting the gold squares carefully — being careful not to double-count the double-six corner (6, 6) — gives exactly {both} favorable outcomes.",
+            },
+            {
+                "eq": f"P = {both} / {cond}  =  {ans}",
+                "say": f"Divide favorable tiles by surviving tiles: {both} over {cond}, which simplifies cleanly to {f.numerator} over {f.denominator}.",
+            },
         ],
         "visual": {"type": "cond_prob", "min_sum": min_sum, "cond": cond, "both": both},
     }
@@ -597,10 +757,30 @@ def _gen_venn_overlap(rng):
         "answer_type": "real",
         "answer_numeric": float(both),
         "steps": [
-            {"eq": f"|P ∪ C| = {total} − {neither} = {union}", "say": f"First remove the {neither} students outside both circles, leaving {union} inside the union."},
-            {"eq": f"|P| + |C| = {p} + {c} = {p + c}", "say": f"Adding Physics and Computer Science gives {p + c}, which overcounts everyone in the middle lens."},
-            {"eq": f"|P ∩ C| = ({p} + {c}) − {union}", "say": "The extra amount above the union is exactly the overlap counted twice."},
-            {"eq": f"Both = {both} students", "say": f"So {both} students take both Physics and Computer Science."},
+            {
+                "eq": f"Total = {total},   Neither = {neither}",
+                "say": f"Out of {total} students in total, {neither} take neither Physics nor Computer Science. Picture those students standing outside both circles.",
+            },
+            {
+                "eq": f"|P ∪ C| = {total} − {neither} = {union}",
+                "say": f"Subtracting them off tells us how many unique students live inside at least one of the two circles: exactly {union}.",
+            },
+            {
+                "eq": f"Naive sum:   |P| + |C| = {p} + {c} = {p + c}",
+                "say": f"Now add the two class rosters together: {p} plus {c} equals {p + c}. Notice that is BIGGER than {union}!",
+            },
+            {
+                "eq": "Why is the sum too big?",
+                "say": "Because every student taking BOTH classes has their name written on the Physics roster AND on the CS roster — so when we add the two counts, the middle overlap gets counted twice instead of once.",
+            },
+            {
+                "eq": f"Overlap = ({p + c}) − {union} = {both}",
+                "say": f"How much did we overshoot by? Exactly {p + c} minus {union}, which equals {both}. That extra count equals the exact number of students in the overlap.",
+            },
+            {
+                "eq": f"Check:  ({p - both}) + ({both}) + ({c - both}) + {neither} = {total}",
+                "say": f"Always sanity-check! Physics only is {p - both}, both is {both}, CS only is {c - both}, plus {neither} taking neither — summing to {total} students exactly.",
+            },
         ],
         "visual": {"type": "venn_overlap", "total": total, "p": p, "c": c, "neither": neither, "both": both},
     }
@@ -627,10 +807,30 @@ def _gen_vieta_roots(rng):
         "answer_type": "real",
         "answer_numeric": float(ans),
         "steps": [
-            {"eq": f"α + β = {s},   α·β = {p}", "say": f"By Vieta's formulas, the sum of roots is {s} and their product is {p}—no messy square roots needed."},
-            {"eq": "(α + β)² = α² + 2αβ + β²", "say": "Square the sum of roots to reveal alpha squared plus beta squared hiding inside."},
-            {"eq": f"α² + β² = {s}² − 2({p}) = {s*s} − {2*p}", "say": f"Subtract twice the product: {s*s} minus {2*p}."},
-            {"eq": f"α² + β² = {ans}", "say": f"That collapses cleanly to {ans}."},
+            {
+                "eq": f"x² − {s}x + {p} = (x − α)(x − β)",
+                "say": "If alpha and beta are the roots of a monic quadratic, then the quadratic must factor into x minus alpha times x minus beta. Notice we never need to solve for alpha and beta individually!",
+            },
+            {
+                "eq": "Expand:   x² − (α + β)x + αβ",
+                "say": "Multiplying those two parentheses out reveals where Vieta's formulas actually come from: the coefficient of x is minus the sum of roots, and the constant term is their product.",
+            },
+            {
+                "eq": f"Match terms:   α + β = {s},    αβ = {p}",
+                "say": f"Matching coefficients line by line immediately gives alpha plus beta equals {s}, and alpha times beta equals {p}.",
+            },
+            {
+                "eq": "(α + β)²  =  α² + 2αβ + β²",
+                "say": "Now we want alpha squared plus beta squared. Whenever you see a sum of squares, try squaring the sum first — it creates the exact terms we want, with just one extra cross term two alpha beta.",
+            },
+            {
+                "eq": f"α² + β² = (α + β)² − 2αβ = {s}² − 2({p})",
+                "say": f"Subtracting two alpha beta cancels that extra middle term cleanly. Plug in our known sum {s} and product {p}: {s*s} minus {2*p}.",
+            },
+            {
+                "eq": f"α² + β²  =  {s*s} − {2*p}  =  {ans}",
+                "say": f"That collapses immediately to {ans} — even though the individual roots are ugly irrational square roots!",
+            },
         ],
         "visual": {"type": "vieta_roots", "s": s, "p": p, "ans": ans},
     }
@@ -690,13 +890,18 @@ Pick ONE topic with visual beauty:
 4. State all necessary domain assumptions explicitly (e.g. "with x in radians", "for real k", "two fair six-sided dice").
 5. Keep the question statement concise and crisp (1–3 sentences) using clean Unicode math (x², x³, √, π, θ, →, ≤, ≥, ≠, −, ·).
 
-=== ANIMATION & NATURAL VOICEOVER SCRIPT ===
-Write EXACTLY 4 or 5 step objects for a Manim animation paired with natural spoken neural TTS (like Grant Sanderson / 3Blue1Brown):
-- "eq": A SHORT visual math line for the screen (max ~48 characters; crisp equation, identity, or key step—never a paragraph).
-- "say": A warm, clear, natural spoken sentence (15–28 words) explaining the *why* and intuition behind that step, written the way a great teacher speaks aloud (write "three over two" instead of "3/2", "x squared" instead of "x²", "minus" instead of "−" so TTS sounds completely human).
-- The first step should frame the intuition/setup.
-- Middle steps should deliver the "aha!" insight cleanly without skipping logic.
-- The final step MUST clearly display and state the exact verified answer.
+=== ANIMATION & DEEP "WHY-FIRST" VOICEOVER SCRIPT ===
+Write EXACTLY 6 to 8 thorough, unhurried step objects for a LONG, deeply clear 3Blue1Brown-style animated lesson paired with natural spoken neural TTS (like Grant Sanderson):
+- "eq": A SHORT visual math line for the screen (max ~52 characters; crisp equation, identity, or key step—never a paragraph).
+- "say": A warm, patient, conversational explanation (28–55 words each!) explaining **WHY** we make every single move, NOT just *what* we do. Never skip logic, never drop a formula out of thin air without explaining where it comes from or what it means geometrically/intuitively! Write math in natural spoken English ("three over two" instead of "3/2", "x squared" instead of "x²", "minus" instead of "−") so the neural voice sounds completely human.
+- Step arc to follow (aim for ~60–90 seconds total narration):
+  1. Restate the puzzle visually & highlight the naive trap or why brute force is messy.
+  2. Build the core geometric/conceptual picture (what the question is *really* asking).
+  3. Motivate & prove/justify the key theorem, identity, or trick (explain *why* it works!).
+  4. Carefully identify every parameter/condition and avoid common pitfalls (signs, domains, double-counting).
+  5. Show the substitution and algebraic manipulation step-by-step — never skip an intermediate step!
+  6. Simplify clearly to the exact answer.
+  7. Perform a quick sanity check, alternative angle, or intuition takeaway confirming the answer makes sense.
 
 === REQUIRED STRICT JSON OUTPUT (NO markdown fences, NO extra text) ===
 {
@@ -710,10 +915,13 @@ Write EXACTLY 4 or 5 step objects for a Manim animation paired with natural spok
   "answer_type": "real or complex",
   "answer_numeric": 1.5,
   "steps": [
-    {"eq": "short visual line 1", "say": "natural spoken explanation for step 1"},
-    {"eq": "short visual line 2", "say": "natural spoken explanation for step 2"},
-    {"eq": "short visual line 3", "say": "natural spoken explanation for step 3"},
-    {"eq": "final result = ...", "say": "natural closing sentence stating the exact answer"}
+    {"eq": "short visual line 1", "say": "detailed, warm, why-first spoken explanation for step 1"},
+    {"eq": "short visual line 2", "say": "detailed geometric/conceptual intuition for step 2"},
+    {"eq": "short visual line 3", "say": "why the key identity/trick works for step 3"},
+    {"eq": "short visual line 4", "say": "careful setup & avoiding traps for step 4"},
+    {"eq": "short visual line 5", "say": "explicit algebraic manipulation for step 5"},
+    {"eq": "short visual line 6", "say": "simplification and intermediate check for step 6"},
+    {"eq": "final result = ...", "say": "final exact answer plus a quick sanity check & takeaway"}
   ],
   "visual": {"type": "steps"}
 }
@@ -982,11 +1190,40 @@ def _generate_with_provider(seed, force_local=False):
     return q
 
 
+def seed_from_bank():
+    """Hydrate local SQLite (or ephemeral Vercel /tmp DB) from bundled data/questions.json."""
+    bank_file = BASE_DIR / "data" / "questions.json"
+    if not bank_file.exists():
+        return 0
+    try:
+        items = json.loads(bank_file.read_text(encoding="utf-8"))
+    except Exception:
+        return 0
+    if not isinstance(items, list):
+        return 0
+    loaded = 0
+    for q in items:
+        if not isinstance(q, dict) or not q.get("id"):
+            continue
+        existing = db.get_question_by_id(q["id"])
+        if (
+            existing
+            and existing.get("date") == q.get("date")
+            and len(existing.get("steps") or []) >= len(q.get("steps") or [])
+        ):
+            continue
+        assign_date = q.get("date") or q.get("created_date")
+        q.setdefault("created_date", assign_date or datetime.date.today().isoformat())
+        db.save_question(q, assign_date=assign_date)
+        loaded += 1
+    return loaded
+
+
 def get_daily_question(date_str=None):
     if not date_str:
         date_str = datetime.date.today().isoformat()
     existing = db.get_question_by_date(date_str)
-    if existing and existing.get("verified"):
+    if existing and existing.get("verified") and len(existing.get("steps") or []) >= 6:
         return existing
     CACHE_DAILY.mkdir(parents=True, exist_ok=True)
     q = _generate_with_provider(seed=f"daily-{date_str}")
@@ -994,7 +1231,7 @@ def get_daily_question(date_str=None):
     q["created_date"] = date_str
     db.save_question(q, assign_date=date_str)
     _sync_github_bank(q)
-    return db.get_question_by_date(date_str) or q
+    return q
 
 
 def get_new_question():

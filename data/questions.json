@@ -1,5 +1,72 @@
 [
   {
+    "id": "cplx-2265c55b",
+    "date": "2026-12-31",
+    "topic_key": "complex",
+    "topics": [
+      "Complex Numbers",
+      "Modular Arithmetic",
+      "Geometry"
+    ],
+    "chapter": "Complex Numbers",
+    "difficulty": "Core",
+    "source": "Free ISC Generator API",
+    "title": "Rotations by i",
+    "question": "Simplify the complex expression:  i^2035 + i^2036",
+    "answer_display": "1 − i",
+    "accepted": [
+      "1-i"
+    ],
+    "answer_type": "complex",
+    "answer_numeric": null,
+    "answer_complex": [
+      1,
+      -1
+    ],
+    "steps": [
+      {
+        "eq": "i^2035 + i^2036",
+        "say": "Huge exponents like 2035 look scary until you stop thinking of i as a mystery symbol and start seeing it geometrically on the complex plane."
+      },
+      {
+        "eq": "× i   =   90° counter-clockwise turn",
+        "say": "Every time you multiply a complex number by i, you simply rotate its arrow ninety degrees counter-clockwise around the origin without changing its length."
+      },
+      {
+        "eq": "i¹ = i,   i² = −1,   i³ = −i,   i⁴ = 1",
+        "say": "Watch the arrow loop around the unit circle: one turn lands at i, two turns reach minus one, three reach minus i, and four quarter-turns bring you right back home to positive one."
+      },
+      {
+        "eq": "Why mod 4?   Full loops multiply by 1",
+        "say": "Because every group of four rotations equals one, multiplying by i four hundred times or two thousand times changes nothing at all. Only the leftover remainder after dividing by four actually matters."
+      },
+      {
+        "eq": "2035 mod 4 = 3,    2036 mod 4 = 0",
+        "say": "A neat shortcut: since one hundred is divisible by four, just check the last two digits. Dividing 2035 by four leaves remainder 3, and the next power leaves remainder 0."
+      },
+      {
+        "eq": "i^3 + i^0  =  1 − i",
+        "say": "Now swap each term for its spot on the unit circle and add them vector-style — horizontal with horizontal, vertical with vertical. That gives 1 minus  i."
+      },
+      {
+        "eq": "Answer:   1 − i",
+        "say": "Quick check: consecutive powers of i are always ninety degrees apart, so their sum sits on a diagonal of the unit square — confirming 1 minus  i."
+      }
+    ],
+    "visual": {
+      "type": "complex",
+      "r1": 3,
+      "r2": 0,
+      "re": 1,
+      "im": -1,
+      "base": 2035
+    },
+    "verified": true,
+    "likes": 0,
+    "created_date": "2026-12-31",
+    "created_at": "2026-12-31T14:13:34"
+  },
+  {
     "id": "vieta-ad81eaec",
     "date": null,
     "created_date": "2026-12-31",
@@ -23,20 +90,28 @@
     "answer_complex": null,
     "steps": [
       {
-        "eq": "α + β = 9,   α·β = 4",
-        "say": "By Vieta's formulas, the sum of roots is 9 and their product is 4—no messy square roots needed."
+        "eq": "x² − 9x + 4 = (x − α)(x − β)",
+        "say": "If alpha and beta are the roots of a monic quadratic, then the quadratic must factor into x minus alpha times x minus beta. Notice we never need to solve for alpha and beta individually!"
       },
       {
-        "eq": "(α + β)² = α² + 2αβ + β²",
-        "say": "Square the sum of roots to reveal alpha squared plus beta squared hiding inside."
+        "eq": "Expand:   x² − (α + β)x + αβ",
+        "say": "Multiplying those two parentheses out reveals where Vieta's formulas actually come from: the coefficient of x is minus the sum of roots, and the constant term is their product."
       },
       {
-        "eq": "α² + β² = 9² − 2(4) = 81 − 8",
-        "say": "Subtract twice the product: 81 minus 8."
+        "eq": "Match terms:   α + β = 9,    αβ = 4",
+        "say": "Matching coefficients line by line immediately gives alpha plus beta equals 9, and alpha times beta equals 4."
       },
       {
-        "eq": "α² + β² = 73",
-        "say": "That collapses cleanly to 73."
+        "eq": "(α + β)²  =  α² + 2αβ + β²",
+        "say": "Now we want alpha squared plus beta squared. Whenever you see a sum of squares, try squaring the sum first — it creates the exact terms we want, with just one extra cross term two alpha beta."
+      },
+      {
+        "eq": "α² + β² = (α + β)² − 2αβ = 9² − 2(4)",
+        "say": "Subtracting two alpha beta cancels that extra middle term cleanly. Plug in our known sum 9 and product 4: 81 minus 8."
+      },
+      {
+        "eq": "α² + β²  =  81 − 8  =  73",
+        "say": "That collapses immediately to 73 — even though the individual roots are ugly irrational square roots!"
       }
     ],
     "visual": {
@@ -71,20 +146,28 @@
     "answer_complex": null,
     "steps": [
       {
+        "eq": "Total = 80,   Neither = 15",
+        "say": "Out of 80 students in total, 15 take neither Physics nor Computer Science. Picture those students standing outside both circles."
+      },
+      {
         "eq": "|P ∪ C| = 80 − 15 = 65",
-        "say": "First remove the 15 students outside both circles, leaving 65 inside the union."
+        "say": "Subtracting them off tells us how many unique students live inside at least one of the two circles: exactly 65."
       },
       {
-        "eq": "|P| + |C| = 30 + 47 = 77",
-        "say": "Adding Physics and Computer Science gives 77, which overcounts everyone in the middle lens."
+        "eq": "Naive sum:   |P| + |C| = 30 + 47 = 77",
+        "say": "Now add the two class rosters together: 30 plus 47 equals 77. Notice that is BIGGER than 65!"
       },
       {
-        "eq": "|P ∩ C| = (30 + 47) − 65",
-        "say": "The extra amount above the union is exactly the overlap counted twice."
+        "eq": "Why is the sum too big?",
+        "say": "Because every student taking BOTH classes has their name written on the Physics roster AND on the CS roster — so when we add the two counts, the middle overlap gets counted twice instead of once."
       },
       {
-        "eq": "Both = 12 students",
-        "say": "So 12 students take both Physics and Computer Science."
+        "eq": "Overlap = (77) − 65 = 12",
+        "say": "How much did we overshoot by? Exactly 77 minus 65, which equals 12. That extra count equals the exact number of students in the overlap."
+      },
+      {
+        "eq": "Check:  (18) + (12) + (35) + 15 = 80",
+        "say": "Always sanity-check! Physics only is 18, both is 12, CS only is 35, plus 15 taking neither — summing to 80 students exactly."
       }
     ],
     "visual": {
@@ -122,19 +205,31 @@
     "steps": [
       {
         "eq": "x² − 6x + k = 0",
-        "say": "A parabola has two equal real roots at the exact moment its vertex kisses the x-axis."
+        "say": "Let's picture what real roots mean before doing any algebra. A root is simply an x-value where the parabola crosses the horizontal x-axis."
+      },
+      {
+        "eq": "2 crossings  →  1 touch  →  0 crossings",
+        "say": "Changing k shifts the whole parabola straight up or down without altering its shape. If it sits too low, it cuts the axis twice; too high, and it misses completely. Equal real roots happen at the exact moment the vertex kisses the x-axis."
+      },
+      {
+        "eq": "x = [−b ± √(b² − 4ac)] / 2a",
+        "say": "Look at the quadratic formula. Those two roots split symmetrically around the vertex because of the plus-or-minus square root. To merge them into one repeated root, that entire square root must vanish."
       },
       {
         "eq": "Δ = b² − 4ac = 0",
-        "say": "Algebraically, that happens when the discriminant, b squared minus 4 a c, equals zero."
+        "say": "That's why we set the discriminant — the piece inside the square root — equal to zero. It isn't an arbitrary rule; it literally turns plus-or-minus zero into a single point."
       },
       {
-        "eq": "(−6)² − 4(1)(k) = 0  ⇒  36 = 4k",
-        "say": "Here b is negative 6 and a is one, so 36 minus 4 k equals zero."
+        "eq": "a = 1,   b = −6,   c = k",
+        "say": "Reading off our coefficients carefully: a is one, b is minus 6 (keep the minus sign!), and c is our unknown k."
       },
       {
-        "eq": "k = 9   (vertex at (3, 0))",
-        "say": "Dividing both sides by four gives k equals 9. Notice the vertex touches the x-axis right at x equals 3."
+        "eq": "(−6)² − 4(1)(k) = 0   ⇒   36 = 4k",
+        "say": "Squaring negative 6 gives positive 36, so 36 minus 4 k equals zero, meaning 4 k must equal 36."
+      },
+      {
+        "eq": "k = 9   ⇒   (x − 3)² = 0",
+        "say": "Dividing by four gives k equals 9. As a quick sanity check, plugging 9 back in factors cleanly into x minus 3 all squared — a perfect double root right at x equals 3."
       }
     ],
     "visual": {
@@ -170,20 +265,28 @@
     "answer_complex": null,
     "steps": [
       {
-        "eq": "6 × 6 grid = 36 total outcomes",
-        "say": "Start with all thirty-six equally likely pairs on a six-by-six dice grid."
+        "eq": "6 × 6 grid  =  36 equally likely pairs",
+        "say": "With two fair dice, treat die one and die two as distinct — say a red die and a blue die. That gives a neat six-by-six grid of thirty-six equally likely outcomes."
       },
       {
-        "eq": "Condition sum ≥ 10  ⇒  6 tiles survive",
-        "say": "Knowing the sum is at least 10 shrinks our entire sample space down to just 6 outcomes."
+        "eq": "Why NOT divide by 36?",
+        "say": "This is the heart of conditional probability! We are told the sum is already at least 10. Once you know that fact, every smaller sum becomes impossible — so we throw them out and shrink the whole universe."
       },
       {
-        "eq": "Tiles containing a 6:  5",
-        "say": "Out of those 6 surviving tiles, exactly 5 contain at least one six."
+        "eq": "Keep only sum ≥ 10:  6 surviving tiles",
+        "say": "Watch the grey tiles fade away in the grid. Counting every remaining colored square with sum at least 10 leaves exactly 6 possible outcomes in our new sample space."
       },
       {
-        "eq": "P = 5/6 = 5/6",
-        "say": "So the conditional probability simplifies to 5 over 6."
+        "eq": "Among those 6, how many contain a 6?",
+        "say": "Remember to only search INSIDE the surviving region — don't accidentally count pairs with a six whose sum was too small."
+      },
+      {
+        "eq": "Gold tiles (has at least one 6)  =  5",
+        "say": "Counting the gold squares carefully — being careful not to double-count the double-six corner (6, 6) — gives exactly 5 favorable outcomes."
+      },
+      {
+        "eq": "P = 5 / 6  =  5/6",
+        "say": "Divide favorable tiles by surviving tiles: 5 over 6, which simplifies cleanly to 5 over 6."
       }
     ],
     "visual": {
@@ -220,20 +323,28 @@
     "answer_complex": null,
     "steps": [
       {
-        "eq": "6 × 6 grid = 36 total outcomes",
-        "say": "Start with all thirty-six equally likely pairs on a six-by-six dice grid."
+        "eq": "6 × 6 grid  =  36 equally likely pairs",
+        "say": "With two fair dice, treat die one and die two as distinct — say a red die and a blue die. That gives a neat six-by-six grid of thirty-six equally likely outcomes."
       },
       {
-        "eq": "Condition sum ≥ 9  ⇒  10 tiles survive",
-        "say": "Knowing the sum is at least 9 shrinks our entire sample space down to just 10 outcomes."
+        "eq": "Why NOT divide by 36?",
+        "say": "This is the heart of conditional probability! We are told the sum is already at least 9. Once you know that fact, every smaller sum becomes impossible — so we throw them out and shrink the whole universe."
       },
       {
-        "eq": "Tiles containing a 6:  7",
-        "say": "Out of those 10 surviving tiles, exactly 7 contain at least one six."
+        "eq": "Keep only sum ≥ 9:  10 surviving tiles",
+        "say": "Watch the grey tiles fade away in the grid. Counting every remaining colored square with sum at least 9 leaves exactly 10 possible outcomes in our new sample space."
       },
       {
-        "eq": "P = 7/10 = 7/10",
-        "say": "So the conditional probability simplifies to 7 over 10."
+        "eq": "Among those 10, how many contain a 6?",
+        "say": "Remember to only search INSIDE the surviving region — don't accidentally count pairs with a six whose sum was too small."
+      },
+      {
+        "eq": "Gold tiles (has at least one 6)  =  7",
+        "say": "Counting the gold squares carefully — being careful not to double-count the double-six corner (6, 6) — gives exactly 7 favorable outcomes."
+      },
+      {
+        "eq": "P = 7 / 10  =  7/10",
+        "say": "Divide favorable tiles by surviving tiles: 7 over 10, which simplifies cleanly to 7 over 10."
       }
     ],
     "visual": {
@@ -362,20 +473,28 @@
     "answer_complex": null,
     "steps": [
       {
-        "eq": "1 + 3 + 5 + … + 23",
-        "say": "Watch what happens when you build this sum out of unit square tiles."
+        "eq": "1 + 3 + 5 + … + 23   (12 odd terms)",
+        "say": "Adding 12 odd numbers one by one would be slow and error-prone. Watch what happens when we trade pure arithmetic for geometry."
       },
       {
-        "eq": "1 = 1²,   1+3 = 2²,   1+3+5 = 3²",
-        "say": "Each consecutive odd number wraps snugly around the previous square as an L-shaped layer with no gaps."
+        "eq": "Start with 1 square  →  area = 1²",
+        "say": "Picture a single yellow unit square representing the number one. Its area is one squared."
       },
       {
-        "eq": "1 + 3 + … + (2n − 1) = n²   (n = 12)",
-        "say": "So adding the first 12 odd numbers builds a complete 12 by 12 square."
+        "eq": "Wrap 3 around it  →  2 × 2 = 4",
+        "say": "Now add three squares as an L-shaped border along the top and right edge. Why three? One goes on top, one on the right, and one fills the new corner — making a perfect two-by-two square!"
       },
       {
-        "eq": "Sum = 12² = 144",
-        "say": "12 squared equals 144."
+        "eq": "Wrap 5, then 7  →  3², 4² …",
+        "say": "Every time you grow a k-by-k square by one unit along both sides, you add k tiles on top, k tiles on the right, plus one corner tile — that's two k plus one, the exact next odd number!"
+      },
+      {
+        "eq": "After 12 layers  →  12 × 12 square",
+        "say": "Because our sum has 12 consecutive odd terms ending at 23, wrapping all 12 L-shaped layers builds a solid 12-by-12 square with zero gaps."
+      },
+      {
+        "eq": "Total = 12²  =  144",
+        "say": "Computing 12 squared gives 144. That's also why the formula matches the arithmetic series average: first plus last divided by two times 12."
       }
     ],
     "visual": {
@@ -411,19 +530,27 @@
     "steps": [
       {
         "eq": "Line:  3x + 4y − 10 = 0",
-        "say": "Every straight line hides a perpendicular normal vector formed by its x and y coefficients: 3, 4."
+        "say": "We want the shortest possible straight-line distance from the point 4, 2 down to this line. Shortest always means meeting the line at a crisp ninety-degree right angle."
+      },
+      {
+        "eq": "Normal vector:  n = (3, 4)",
+        "say": "Here's the magic behind the line equation: the coefficients in front of x and y, namely 3 and 4, automatically point straight perpendicular to the line."
+      },
+      {
+        "eq": "Length |n| = √(3² + 4²) = √25 = 5",
+        "say": "Why do we divide by square root of a squared plus b squared? Because we want to scale that normal vector down to length one, turning it into a unit ruler."
       },
       {
         "eq": "d = |ax₁ + by₁ + c| / √(a² + b²)",
-        "say": "The shortest distance is the projection of the point onto that unit normal vector."
+        "say": "When you plug the point into the left side of the line equation, you measure how far off the line it sits in stretched units. Dividing by the normal vector's length converts it into real geometric units — and absolute value keeps distance positive."
       },
       {
-        "eq": "d = |3(4) + (4)(2) + (-10)| / √(3² + 4²)",
-        "say": "Plugging in point 4, 2 gives a numerator of 10 and a normal length of five."
+        "eq": "|3(4) + (4)(2) + (-10)| = |10| = 10",
+        "say": "Let's evaluate carefully: 3 times 4, plus 4 times 2, plus -10, gives 10. Taking the absolute value gives 10."
       },
       {
         "eq": "d = 10 / 5  =  2 units",
-        "say": "Dividing 10 by five gives a clean perpendicular distance of 2 units."
+        "say": "Dividing by the normal length of five leaves an exact perpendicular distance of 2 units."
       }
     ],
     "visual": {
@@ -462,19 +589,27 @@
     "steps": [
       {
         "eq": "Line:  4x + 3y  = 0",
-        "say": "Every straight line hides a perpendicular normal vector formed by its x and y coefficients: 4, 3."
+        "say": "We want the shortest possible straight-line distance from the point 2, 4 down to this line. Shortest always means meeting the line at a crisp ninety-degree right angle."
+      },
+      {
+        "eq": "Normal vector:  n = (4, 3)",
+        "say": "Here's the magic behind the line equation: the coefficients in front of x and y, namely 4 and 3, automatically point straight perpendicular to the line."
+      },
+      {
+        "eq": "Length |n| = √(4² + 3²) = √25 = 5",
+        "say": "Why do we divide by square root of a squared plus b squared? Because we want to scale that normal vector down to length one, turning it into a unit ruler."
       },
       {
         "eq": "d = |ax₁ + by₁ + c| / √(a² + b²)",
-        "say": "The shortest distance is the projection of the point onto that unit normal vector."
+        "say": "When you plug the point into the left side of the line equation, you measure how far off the line it sits in stretched units. Dividing by the normal vector's length converts it into real geometric units — and absolute value keeps distance positive."
       },
       {
-        "eq": "d = |4(2) + (3)(4) + (0)| / √(4² + 3²)",
-        "say": "Plugging in point 2, 4 gives a numerator of 20 and a normal length of five."
+        "eq": "|4(2) + (3)(4) + (0)| = |20| = 20",
+        "say": "Let's evaluate carefully: 4 times 2, plus 3 times 4, plus 0, gives 20. Taking the absolute value gives 20."
       },
       {
         "eq": "d = 20 / 5  =  4 units",
-        "say": "Dividing 20 by five gives a clean perpendicular distance of 4 units."
+        "say": "Dividing by the normal length of five leaves an exact perpendicular distance of 4 units."
       }
     ],
     "visual": {
@@ -512,19 +647,31 @@
     "steps": [
       {
         "eq": "y = 2x² + 3x + 1",
-        "say": "The slope of the tangent line at any point is simply the instantaneous rate of change, which is the derivative."
+        "say": "We want the steepness — the slope of the tangent line — touching this parabola right at x equals 1."
+      },
+      {
+        "eq": "m_secant = [f(x₀ + h) − f(x₀)] / h",
+        "say": "Why can't we use the ordinary slope formula at one point? Because a single point gives zero over zero. Instead, we take a second point a tiny step h away and draw a secant line through both."
+      },
+      {
+        "eq": "As h → 0,  secant  →  tangent",
+        "say": "Watch the yellow line in the diagram rotate as Q slides closer to P. When h shrinks toward zero, the secant settles onto the exact tangent line — that limit is the derivative."
+      },
+      {
+        "eq": "d/dx(x²) = 2x,   d/dx(x) = 1,   d/dx(c) = 0",
+        "say": "The power rule tells us why each term changes: x squared grows twice as fast as x, a linear term has constant slope, and adding a constant only shifts the curve up or down without tilting it at all."
       },
       {
         "eq": "dy/dx  =  4x + 3",
-        "say": "Using the power rule, bring the exponent two down to get 4 x, and the derivative of the linear term is 3. The constant vanishes."
+        "say": "Applying that term by term gives 4 x plus 3. This single formula gives the tangent slope at every point on the parabola."
       },
       {
-        "eq": "At x = 1:  4(1) + 3",
-        "say": "Now substitute x equals 1 into the derivative to zoom straight in on the tangent at that exact point."
+        "eq": "At x = 1:   4(1) + 3  =  4 + 3",
+        "say": "Now we plug in our specific location, x equals 1. Multiply 4 by 1 to get 4, then combine with 3."
       },
       {
-        "eq": "Slope  =  7",
-        "say": "Simplifying gives a tangent slope of 7."
+        "eq": "Tangent slope  =  7",
+        "say": "That leaves an exact slope of 7. Notice the constant term never mattered — shifting a curve vertically never changes its tilt."
       }
     ],
     "visual": {
@@ -565,19 +712,31 @@
     "steps": [
       {
         "eq": "i^2093 + i^2094",
-        "say": "On the Argand plane, multiplying by i simply rotates a vector ninety degrees counter-clockwise."
+        "say": "Huge exponents like 2093 look scary until you stop thinking of i as a mystery symbol and start seeing it geometrically on the complex plane."
       },
       {
-        "eq": "i⁴ = 1   (full 360° loop)",
-        "say": "Four rotations bring you straight back to one, so only the remainder when dividing each exponent by four matters."
+        "eq": "× i   =   90° counter-clockwise turn",
+        "say": "Every time you multiply a complex number by i, you simply rotate its arrow ninety degrees counter-clockwise around the origin without changing its length."
       },
       {
-        "eq": "2093 ≡ 1 (mod 4),   2094 ≡ 2 (mod 4)",
-        "say": "Dividing by four gives remainders 1 and 2."
+        "eq": "i¹ = i,   i² = −1,   i³ = −i,   i⁴ = 1",
+        "say": "Watch the arrow loop around the unit circle: one turn lands at i, two turns reach minus one, three reach minus i, and four quarter-turns bring you right back home to positive one."
       },
       {
-        "eq": "Result  =  −1 + i",
-        "say": "Adding the two vectors tip to tail on the unit circle gives minus 1 + i."
+        "eq": "Why mod 4?   Full loops multiply by 1",
+        "say": "Because every group of four rotations equals one, multiplying by i four hundred times or two thousand times changes nothing at all. Only the leftover remainder after dividing by four actually matters."
+      },
+      {
+        "eq": "2093 mod 4 = 1,    2094 mod 4 = 2",
+        "say": "A neat shortcut: since one hundred is divisible by four, just check the last two digits. Dividing 2093 by four leaves remainder 1, and the next power leaves remainder 2."
+      },
+      {
+        "eq": "i^1 + i^2  =  −1 + i",
+        "say": "Now swap each term for its spot on the unit circle and add them vector-style — horizontal with horizontal, vertical with vertical. That gives minus 1 + i."
+      },
+      {
+        "eq": "Answer:   −1 + i",
+        "say": "Quick check: consecutive powers of i are always ninety degrees apart, so their sum sits on a diagonal of the unit square — confirming minus 1 + i."
       }
     ],
     "visual": {
@@ -618,19 +777,31 @@
     "steps": [
       {
         "eq": "i^2038 + i^2039",
-        "say": "On the Argand plane, multiplying by i simply rotates a vector ninety degrees counter-clockwise."
+        "say": "Huge exponents like 2038 look scary until you stop thinking of i as a mystery symbol and start seeing it geometrically on the complex plane."
       },
       {
-        "eq": "i⁴ = 1   (full 360° loop)",
-        "say": "Four rotations bring you straight back to one, so only the remainder when dividing each exponent by four matters."
+        "eq": "× i   =   90° counter-clockwise turn",
+        "say": "Every time you multiply a complex number by i, you simply rotate its arrow ninety degrees counter-clockwise around the origin without changing its length."
       },
       {
-        "eq": "2038 ≡ 2 (mod 4),   2039 ≡ 3 (mod 4)",
-        "say": "Dividing by four gives remainders 2 and 3."
+        "eq": "i¹ = i,   i² = −1,   i³ = −i,   i⁴ = 1",
+        "say": "Watch the arrow loop around the unit circle: one turn lands at i, two turns reach minus one, three reach minus i, and four quarter-turns bring you right back home to positive one."
       },
       {
-        "eq": "Result  =  −1 − i",
-        "say": "Adding the two vectors tip to tail on the unit circle gives minus 1 minus  i."
+        "eq": "Why mod 4?   Full loops multiply by 1",
+        "say": "Because every group of four rotations equals one, multiplying by i four hundred times or two thousand times changes nothing at all. Only the leftover remainder after dividing by four actually matters."
+      },
+      {
+        "eq": "2038 mod 4 = 2,    2039 mod 4 = 3",
+        "say": "A neat shortcut: since one hundred is divisible by four, just check the last two digits. Dividing 2038 by four leaves remainder 2, and the next power leaves remainder 3."
+      },
+      {
+        "eq": "i^2 + i^3  =  −1 − i",
+        "say": "Now swap each term for its spot on the unit circle and add them vector-style — horizontal with horizontal, vertical with vertical. That gives minus 1 minus  i."
+      },
+      {
+        "eq": "Answer:   −1 − i",
+        "say": "Quick check: consecutive powers of i are always ninety degrees apart, so their sum sits on a diagonal of the unit square — confirming minus 1 minus  i."
       }
     ],
     "visual": {
@@ -715,20 +886,28 @@
     "answer_complex": null,
     "steps": [
       {
-        "eq": "T(r+1) = C(3, r) · (2x)^(3−r) · 1^r",
-        "say": "Every term in the binomial expansion chooses how many factors contribute x and how many contribute the constant."
+        "eq": "(2x + 1)^3  =  3 identical parentheses",
+        "say": "Imagine writing out 3 identical copies of 2 x plus 1 side by side. When you expand the product, every term is built by picking one choice — either 2 x or 1 — from each parenthesis and multiplying them together."
       },
       {
-        "eq": "Need x^2  ⇒  r = 1",
-        "say": "To get x to the power 2, we must pick the constant 1 exactly 1 times."
+        "eq": "Goal: x^2  ⇒  pick (2x) 2×,  (1) 1×",
+        "say": "To end up with x to the power 2, we must pick the 2 x term exactly 2 times, which forces the remaining 1 parentheses to contribute the constant 1."
       },
       {
-        "eq": "C(3, 1) · 2^2 · 1^1 = 3 · 4 · 1",
-        "say": "Remember to raise the coefficient 2 to the power 2 as well."
+        "eq": "How many ways?  C(3, 1) = 3",
+        "say": "Why is there a binomial coefficient in front? Because there are 3 different ways to choose which 1 of the 3 parentheses hand over the constant 1 — you can read that right off row 3 of Pascal's triangle."
       },
       {
-        "eq": "Coefficient = 12",
-        "say": "Multiplying all three factors gives a coefficient of 12."
+        "eq": "Factor from (2x)^2  =  4 · x^2",
+        "say": "Here is the classic mistake to avoid: the exponent 2 applies to the ENTIRE term 2 x, not just x alone. So 2 raised to 2 gives 4."
+      },
+      {
+        "eq": "Factor from 1^1  =  1",
+        "say": "And the 1 copies of 1 multiply together to give 1."
+      },
+      {
+        "eq": "Coeff = 3 × 4 × 1  =  12",
+        "say": "Multiply all three pieces together — ways to choose, power of 2, and power of 1 — to get an exact coefficient of 12."
       }
     ],
     "visual": {
@@ -764,20 +943,28 @@
     "answer_complex": null,
     "steps": [
       {
-        "eq": "T(r+1) = C(4, r) · (3x)^(4−r) · 1^r",
-        "say": "Every term in the binomial expansion chooses how many factors contribute x and how many contribute the constant."
+        "eq": "(3x + 1)^4  =  4 identical parentheses",
+        "say": "Imagine writing out 4 identical copies of 3 x plus 1 side by side. When you expand the product, every term is built by picking one choice — either 3 x or 1 — from each parenthesis and multiplying them together."
       },
       {
-        "eq": "Need x^3  ⇒  r = 1",
-        "say": "To get x to the power 3, we must pick the constant 1 exactly 1 times."
+        "eq": "Goal: x^3  ⇒  pick (3x) 3×,  (1) 1×",
+        "say": "To end up with x to the power 3, we must pick the 3 x term exactly 3 times, which forces the remaining 1 parentheses to contribute the constant 1."
       },
       {
-        "eq": "C(4, 1) · 3^3 · 1^1 = 4 · 27 · 1",
-        "say": "Remember to raise the coefficient 3 to the power 3 as well."
+        "eq": "How many ways?  C(4, 1) = 4",
+        "say": "Why is there a binomial coefficient in front? Because there are 4 different ways to choose which 1 of the 4 parentheses hand over the constant 1 — you can read that right off row 4 of Pascal's triangle."
       },
       {
-        "eq": "Coefficient = 108",
-        "say": "Multiplying all three factors gives a coefficient of 108."
+        "eq": "Factor from (3x)^3  =  27 · x^3",
+        "say": "Here is the classic mistake to avoid: the exponent 3 applies to the ENTIRE term 3 x, not just x alone. So 3 raised to 3 gives 27."
+      },
+      {
+        "eq": "Factor from 1^1  =  1",
+        "say": "And the 1 copies of 1 multiply together to give 1."
+      },
+      {
+        "eq": "Coeff = 4 × 27 × 1  =  108",
+        "say": "Multiply all three pieces together — ways to choose, power of 3, and power of 1 — to get an exact coefficient of 108."
       }
     ],
     "visual": {

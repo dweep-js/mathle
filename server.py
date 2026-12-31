@@ -203,8 +203,11 @@ class MathleHandler(BaseHTTPRequestHandler):
 
         if path == "/api/feed":
             try:
-                question_gen.get_daily_question()
+                question_gen.seed_from_bank()
+                today_q = question_gen.get_daily_question()
                 raw = db.get_feed(limit=30)
+                if not raw and today_q:
+                    raw = [{"question": today_q}]
                 items = [{"question": _public_question(it["question"], include_answer=False)} for it in raw]
                 self._send_json(
                     {"items": items, "today": datetime.date.today().isoformat()},
@@ -217,6 +220,7 @@ class MathleHandler(BaseHTTPRequestHandler):
 
         if path == "/api/random-unsolved":
             try:
+                question_gen.seed_from_bank()
                 exclude_id = (qs.get("exclude") or [""])[0]
                 skip = {s for s in (qs.get("skip") or [""])[0].split(",") if s}
                 if exclude_id:

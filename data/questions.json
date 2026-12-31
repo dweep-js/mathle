@@ -48,6 +48,56 @@
     "verified": true
   },
   {
+    "id": "venn-738da444",
+    "date": null,
+    "created_date": "2026-12-31",
+    "topic_key": "venn_overlap",
+    "topics": [
+      "Sets & Relations",
+      "Probability",
+      "Logic"
+    ],
+    "chapter": "Sets & Relations",
+    "difficulty": "Core",
+    "source": "Free Verified API",
+    "title": "Double-Counted Overlap",
+    "question": "In a group of 80 students, 30 take Physics, 47 take CS, and 15 take neither. How many take both?",
+    "answer_display": "12",
+    "accepted": [
+      "12"
+    ],
+    "answer_type": "real",
+    "answer_numeric": 12.0,
+    "answer_complex": null,
+    "steps": [
+      {
+        "eq": "|P ∪ C| = 80 − 15 = 65",
+        "say": "First remove the 15 students outside both circles, leaving 65 inside the union."
+      },
+      {
+        "eq": "|P| + |C| = 30 + 47 = 77",
+        "say": "Adding Physics and Computer Science gives 77, which overcounts everyone in the middle lens."
+      },
+      {
+        "eq": "|P ∩ C| = (30 + 47) − 65",
+        "say": "The extra amount above the union is exactly the overlap counted twice."
+      },
+      {
+        "eq": "Both = 12 students",
+        "say": "So 12 students take both Physics and Computer Science."
+      }
+    ],
+    "visual": {
+      "type": "venn_overlap",
+      "total": 80,
+      "p": 30,
+      "c": 47,
+      "neither": 15,
+      "both": 12
+    },
+    "verified": true
+  },
+  {
     "id": "quad-a951028e",
     "date": null,
     "created_date": "2026-12-31",

@@ -219,9 +219,7 @@
 
   function shareWordle(q, act) {
     const hm = buildHeatmap(112);
-    const tile = act.solved ? "🟩" : "🟨";
-    const status = act.solved ? "Solved" : "Unlocked";
-    const text = `Mathle · ${fmtDate(q.created_date || q.date)}\n${tile} ${status} · Streak: ${hm.streak}d\n${q.title} (${q.chapter})`;
+    const text = `Mathle · ${fmtDate(q.created_date || q.date)}\n${status} · Streak: ${hm.streak}d\n${q.title} (${q.chapter})`;
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).catch(() => {});
     }
@@ -241,14 +239,14 @@
     card.className = "post-card" + (isToday || opts.featured ? " featured" : "");
 
     let statusBadge = "";
-    if (solved) statusBadge = `<span class="pill status-solved">✓ Solved</span>`;
-    else if (act.status === "interacted") statusBadge = `<span class="pill status-interacted">● Interacted</span>`;
+    if (solved) statusBadge = `<span class="pill status-solved">Solved</span>`;
+    else if (act.status === "interacted") statusBadge = `<span class="pill status-interacted">Interacted</span>`;
 
     const diagramHtml = window.renderQuestionDiagram ? window.renderQuestionDiagram(q.visual) : "";
 
     let interactionHtml = "";
     if (solved) {
-      interactionHtml = `<div class="banner ok"><b>Solved!</b> Answer: <b>${esc(act.answer_display || "")}</b> — marked green on your streak.</div>`;
+      interactionHtml = `<div class="banner ok">Solved. Answer: <b>${esc(act.answer_display || "")}</b> — marked green on your streak.</div>`;
     } else if (locked) {
       interactionHtml = `<div class="banner locked"><b>Locked.</b> You clicked <i>Show Answer</i> (Answer: <b>${esc(act.answer_display || "")}</b>). Cannot be answered again — marked gold on your streak.</div>`;
     } else {
@@ -278,9 +276,9 @@
       <div class="question-text">${esc(q.question)}</div>
       ${interactionHtml}
       <div class="social-bar">
-        ${(solved || locked) ? `<button class="soc-btn js-share-btn">Share 🟩</button>` : ""}
-        <button class="soc-btn report js-report-toggle">⚑ Report</button>
-        ${(solved || locked) ? `<button class="soc-btn video js-watch-btn">▶ Watch Animation</button>` : ""}
+        ${(solved || locked) ? `<button class="soc-btn js-share-btn">Share</button>` : ""}
+        <button class="soc-btn report js-report-toggle">Report</button>
+        ${(solved || locked) ? `<button class="soc-btn video js-watch-btn">Watch Animation</button>` : ""}
       </div>
       <form class="report-form hidden js-report-form">
         <select class="js-rep-reason">
@@ -290,12 +288,12 @@
           <option value="Other">Other</option>
         </select>
         <input type="text" class="js-rep-note" placeholder="Optional note explaining what looks wrong…" />
-        <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <div class="report-actions">
           <button type="button" class="ghost-btn js-rep-cancel">Cancel</button>
-          <button type="submit" class="btn secondary" style="padding:7px 14px;font-size:0.82rem;">Send to GitHub Issues</button>
+          <button type="submit" class="btn secondary">Send to GitHub Issues</button>
         </div>
       </form>
-      <div class="banner ok hidden js-rep-done">Report filed for <b>@dweep-js</b>!</div>
+      <div class="banner ok hidden js-rep-done">Report filed for <b>@dweep-js</b>.</div>
     `;
 
     const typeBtn = card.querySelector(".js-type-btn");
@@ -376,8 +374,8 @@
     if (shareBtn) {
       shareBtn.addEventListener("click", () => {
         shareWordle(q, act);
-        shareBtn.textContent = "Copied ✓";
-        setTimeout(() => { shareBtn.textContent = "Share 🟩"; }, 1800);
+        shareBtn.textContent = "Copied";
+        setTimeout(() => { shareBtn.textContent = "Share"; }, 1800);
       });
     }
 
@@ -410,7 +408,7 @@
       feedContainer.appendChild(renderCard(randomQ, { isRandom: true, featured: true }));
       const row = document.createElement("div");
       row.className = "next-random-row";
-      row.innerHTML = `<button class="ghost-btn">Pick Another Random Unsolved Puzzle ↻</button>`;
+      row.innerHTML = `<button class="ghost-btn">Pick Another Random Unsolved Puzzle</button>`;
       row.querySelector("button").addEventListener("click", () => loadRandomUnsolved(randomQ.id));
       feedContainer.appendChild(row);
     } else {
@@ -511,7 +509,7 @@
     };
     savePrefs();
     if (window.MathlePlayer) window.MathlePlayer.updatePrefs(prefs);
-    settingsSavedMsg.textContent = "Saved!";
+    settingsSavedMsg.textContent = "Saved";
   });
 
   window.addEventListener("keydown", (e) => {

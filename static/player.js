@@ -353,19 +353,19 @@
       const dC = el("circle", { cx: Bx, cy: Cy, r: 5.5, fill: T.coral }, stage);
       const dC2 = el("circle", { cx: Bx, cy: C2y, r: 5.5, fill: T.purple }, stage);
 
-      const lA = txt("A", Ax - 22, By, { fill: T.yellow, "font-size": 22, "font-weight": 700 }, stage);
-      const lB = txt("B", Bx + 22, By, { fill: T.teal, "font-size": 22, "font-weight": 700 }, stage);
-      const lC = txt("C", Bx + 22, Cy - 6, { fill: T.coral, "font-size": 22, "font-weight": 700 }, stage);
-      const lC2 = txt("C′", Bx + 24, C2y + 6, { fill: T.purple, "font-size": 22, "font-weight": 700 }, stage);
+      const lA = txt("A", Ax - 22, By, { fill: T.yellow, "font-size": 22, "font-weight": 600 }, stage);
+      const lB = txt("B", Bx + 22, By, { fill: T.teal, "font-size": 22, "font-weight": 600 }, stage);
+      const lC = txt("C", Bx + 22, Cy - 6, { fill: T.coral, "font-size": 22, "font-weight": 600 }, stage);
+      const lC2 = txt("C′", Bx + 24, C2y + 6, { fill: T.purple, "font-size": 22, "font-weight": 600 }, stage);
       const lSideA = txt(`a = ${a}`, Bx + 56, (By + Cy) / 2, { fill: T.coral, "font-size": 19 }, stage);
       const lSideB = txt(`b = ${b}`, (Ax + Bx) / 2, By + 24, { fill: T.teal, "font-size": 19 }, stage);
       const lSideC = txt(`c = ${c}`, (Ax + Bx) / 2 - 28, (By + Cy) / 2 - 18, { fill: T.ink, "font-size": 19 }, stage);
-      const lTh = txt("θ", Ax + 64, By - 19, { fill: T.yellow, "font-size": 20, "font-style": "italic" }, stage);
-      const l2Th = txt("2θ", Ax + 92, By, { fill: T.yellow, "font-size": 21, "font-weight": 700 }, stage);
+      const lTh = txt("θ", Ax + 64, By - 19, { fill: T.yellow, "font-size": 20 }, stage);
+      const l2Th = txt("2θ", Ax + 92, By, { fill: T.yellow, "font-size": 21, "font-weight": 600 }, stage);
 
       const card = el("g", {}, stage);
       el("rect", { x: 600, y: 112, width: 270, height: 156, rx: 10, fill: T.panel, stroke: T.panelBorder, "stroke-width": 1.5 }, card);
-      txt("TRIANGLE RATIOS", 735, 138, { fill: T.muted, "font-size": 12, "font-family": "Inter, sans-serif", "font-weight": 700, "letter-spacing": 1.5 }, card);
+      txt("Triangle ratios", 735, 138, { fill: T.muted, "font-size": 12, "font-family": "Inter, sans-serif", "font-weight": 500 }, card);
       txt(`sin θ = ${a} / ${c}`, 735, 174, { fill: T.coral, "font-size": 22 }, card);
       txt(`cos θ = ${b} / ${c}`, 735, 208, { fill: T.teal, "font-size": 22 }, card);
       txt("Area(ACC′) = ab = ½c² sin 2θ", 735, 244, { fill: T.yellow, "font-size": 16 }, card);
@@ -425,8 +425,8 @@
       const ring = el("circle", { cx, cy: hy, r: 16, fill: "none", stroke: T.yellow, "stroke-width": 2.4 }, stage);
       const dotL = el("circle", { cx: cx - 180, cy, r: 7, fill: T.coral }, stage);
       const dotR = el("circle", { cx: cx + 180, cy, r: 7, fill: T.teal }, stage);
-      const lbl = txt(`y → ${a} / ${b}`, cx + 88, hy - 22, { fill: T.yellow, "font-size": 24, "font-weight": 700 }, stage);
-      const xLbl = txt("x", 858, cy, { fill: T.muted, "font-size": 20, "font-style": "italic" }, stage);
+      const lbl = txt(`y → ${a} / ${b}`, cx + 88, hy - 22, { fill: T.yellow, "font-size": 24, "font-weight": 600 }, stage);
+      const xLbl = txt("x", 858, cy, { fill: T.muted, "font-size": 20 }, stage);
 
       return {
         update(u, sIdx = 0, sU = u) {
@@ -481,9 +481,9 @@
       const triV = el("line", { stroke: T.coral, "stroke-width": 2.4, "stroke-dasharray": "6 5" }, stage);
       const dotP = el("circle", { cx: mx(x0), cy: my(y0), r: 7.5, fill: T.coral }, stage);
       const dotQ = el("circle", { cx: mx(x0 + 1.5), cy: my(fn(x0 + 1.5)), r: 6.5, fill: T.yellow }, stage);
-      const lP = txt(`P (${x0}, ${y0})`, mx(x0) - 62, my(y0) - 18, { fill: T.coral, "font-size": 19, "font-weight": 700 }, stage);
-      const lQ = txt("Q", mx(x0 + 1.5) + 18, my(fn(x0 + 1.5)) - 14, { fill: T.yellow, "font-size": 19, "font-style": "italic" }, stage);
-      const lSlope = txt(`slope = ${slope}`, mx(x0) + 122, my(y0) + 34, { fill: T.yellow, "font-size": 24, "font-weight": 700 }, stage);
+      const lP = txt(`P (${x0}, ${y0})`, mx(x0) - 62, my(y0) - 18, { fill: T.coral, "font-size": 19, "font-weight": 600 }, stage);
+      const lQ = txt("Q", mx(x0 + 1.5) + 18, my(fn(x0 + 1.5)) - 14, { fill: T.yellow, "font-size": 19 }, stage);
+      const lSlope = txt(`slope = ${slope}`, mx(x0) + 122, my(y0) + 34, { fill: T.yellow, "font-size": 24, "font-weight": 600 }, stage);
 
       return {
         update(u, sIdx = 0, sU = u, expVal = null) {
@@ -548,7 +548,7 @@
       const curve = el("path", { d: baseD, fill: "none", stroke: T.blue, "stroke-width": 4.2, "stroke-linecap": "round" }, stage);
       const vDot = el("circle", { cx, cy, r: 8, fill: T.green }, stage);
       const ring = el("circle", { cx, cy, r: 16, fill: "none", stroke: T.green, "stroke-width": 2.4 }, stage);
-      const vLbl = txt(`Vertex (${m}, 0)  ·  k = ${k}`, cx, cy + 34, { fill: T.green, "font-size": 21, "font-weight": 700 }, stage);
+      const vLbl = txt(`Vertex (${m}, 0)  ·  k = ${k}`, cx, cy + 34, { fill: T.green, "font-size": 21, "font-weight": 600 }, stage);
       const dLbl = txt("Δ = b² − 4ac = 0", cx + 230, 108, { fill: T.yellow, "font-size": 22 }, stage);
 
       return {
@@ -609,16 +609,16 @@
       ];
       const labels = pts.map(([px, py, s, col, ox, oy]) => {
         const dt = el("circle", { cx: cx + px * r, cy: cy - py * r, r: 4.5, fill: col }, stage);
-        const lb = txt(s, cx + px * r + ox, cy - py * r + oy, { fill: col, "font-size": 21, "font-weight": 700 }, stage);
+        const lb = txt(s, cx + px * r + ox, cy - py * r + oy, { fill: col, "font-size": 21, "font-weight": 600 }, stage);
         return { dt, lb };
       });
 
       const info = el("g", {}, stage);
       el("rect", { x: 650, y: 112, width: 250, height: 156, rx: 10, fill: T.panel, stroke: T.panelBorder, "stroke-width": 1.5 }, info);
-      txt("ROTATION CYCLE", 775, 138, { fill: T.muted, "font-size": 12, "font-family": "Inter, sans-serif", "font-weight": 700, "letter-spacing": 1.5 }, info);
+      txt("Rotation cycle", 775, 138, { fill: T.muted, "font-size": 12, "font-family": "Inter, sans-serif", "font-weight": 500 }, info);
       txt(`i⁴ = 1   (full 360° loop)`, 775, 174, { fill: T.blue, "font-size": 19 }, info);
       txt(`${vis.base || "n"} ≡ ${r1} (mod 4)`, 775, 208, { fill: T.coral, "font-size": 20 }, info);
-      txt(`i${supStr(r1)} + i${supStr(r2)} = ${q.answer_display || ""}`, 775, 242, { fill: T.green, "font-size": 21, "font-weight": 700 }, info);
+      txt(`i${supStr(r1)} + i${supStr(r2)} = ${q.answer_display || ""}`, 775, 242, { fill: T.green, "font-size": 21, "font-weight": 600 }, info);
 
       return {
         update(u, sIdx = 0, sU = u) {
@@ -692,9 +692,9 @@
       const dotF = el("circle", { cx: fx, cy, r: 7, fill: T.yellow }, stage);
       const dotP = el("circle", { r: 7.5, fill: T.ink }, stage);
       const dotM = el("circle", { r: 6, fill: T.coral }, stage);
-      const lF = txt(`F (${a}, 0)`, fx, cy + 28, { fill: T.yellow, "font-size": 19, "font-weight": 700 }, stage);
+      const lF = txt(`F (${a}, 0)`, fx, cy + 28, { fill: T.yellow, "font-size": 19, "font-weight": 600 }, stage);
       const lDir = txt(`x = −${a}`, dx, 28, { fill: T.coral, "font-size": 17 }, stage);
-      const lEq = txt("PF  =  PM  =  x + a", 690, 96, { fill: T.yellow, "font-size": 21, "font-weight": 700 }, stage);
+      const lEq = txt("PF  =  PM  =  x + a", 690, 96, { fill: T.yellow, "font-size": 21, "font-weight": 600 }, stage);
 
       return {
         update(u, sIdx = 0, sU = u, expVal = null) {
@@ -752,7 +752,7 @@
         const rn = el("rect", { x: rx, y: ry, width: rw, height: rh, fill: col, "fill-opacity": 0.78, stroke: T.bg, "stroke-width": 2 }, stage);
         rects.push({ node: rn, i });
       }
-      const lbl = txt(`S∞ = ${vis.a} / (1 − ${r.toFixed(2)}) = ${vis.s_inf}`, 468, 344, { fill: T.yellow, "font-size": 24, "font-weight": 700 }, stage);
+      const lbl = txt(`S∞ = ${vis.a} / (1 − ${r.toFixed(2)}) = ${vis.s_inf}`, 468, 344, { fill: T.yellow, "font-size": 24, "font-weight": 600 }, stage);
       return {
         update(u, sIdx = 0, sU = u) {
           drawStroke(frame, at(sIdx, sU, 0, 0.06, 0.55));
@@ -787,7 +787,7 @@
         }
         layers.push(lg);
       }
-      const lbl = txt(`${vis.real_n}² = ${vis.ans}`, 700, 190, { fill: T.yellow, "font-size": 32, "font-weight": 700 }, stage);
+      const lbl = txt(`${vis.real_n}² = ${vis.ans}`, 700, 190, { fill: T.yellow, "font-size": 32, "font-weight": 600 }, stage);
       return {
         update(u, sIdx = 0, sU = u) {
           layers.forEach((lg, idx) => {
@@ -815,16 +815,16 @@
             fill: ok ? (six ? T.yellow : T.teal) : T.dim,
           }, stage);
           const lb = txt(`${r + c}`, ox + (c - 1) * cs + (cs - 6) / 2, oy + (r - 1) * cs + (cs - 6) / 2, {
-            fill: ok ? T.bg : T.muted, "font-size": 15, "font-weight": 700,
+            fill: ok ? T.bg : T.muted, "font-size": 15, "font-weight": 600,
           }, stage);
           tiles.push({ node, lb, ok, six, idx: (r - 1) * 6 + (c - 1) });
         }
       }
       const card = el("g", {}, stage);
       el("rect", { x: 615, y: 118, width: 255, height: 140, rx: 10, fill: T.panel, stroke: T.panelBorder, "stroke-width": 1.5 }, card);
-      txt("SHRUNKEN SPACE", 742, 146, { fill: T.muted, "font-size": 12, "font-family": "Inter, sans-serif", "font-weight": 700, "letter-spacing": 1.5 }, card);
-      txt(`Sum ≥ ${ms}:  ${vis.cond} tiles`, 742, 184, { fill: T.teal, "font-size": 22, "font-weight": 700 }, card);
-      txt(`With a 6:  ${vis.both} gold`, 742, 222, { fill: T.yellow, "font-size": 22, "font-weight": 700 }, card);
+      txt("Shrunken space", 742, 146, { fill: T.muted, "font-size": 12, "font-family": "Inter, sans-serif", "font-weight": 500 }, card);
+      txt(`Sum ≥ ${ms}:  ${vis.cond} tiles`, 742, 184, { fill: T.teal, "font-size": 22, "font-weight": 600 }, card);
+      txt(`With a 6:  ${vis.both} gold`, 742, 222, { fill: T.yellow, "font-size": 22, "font-weight": 600 }, card);
       return {
         update(u, sIdx = 0, sU = u) {
           tiles.forEach(({ node, lb, ok, six, idx }) => {
@@ -849,8 +849,8 @@
       const rad = el("line", { x1: cx, y1: cy, x2: cx + r, y2: cy, stroke: T.yellow, "stroke-width": 3.4, "stroke-linecap": "round" }, stage);
       const dC = el("circle", { cx, cy, r: 7.5, fill: T.yellow }, stage);
       const dP = el("circle", { cx: cx + r, cy, r: 6.5, fill: T.teal }, stage);
-      const lC = txt(`(${vis.h}, ${vis.k})`, cx, cy + 28, { fill: T.yellow, "font-size": 20, "font-weight": 700 }, stage);
-      const lR = txt(`r = ${vis.r || "?"}`, cx + r * 0.5, cy - 20, { fill: T.yellow, "font-size": 22, "font-weight": 700 }, stage);
+      const lC = txt(`(${vis.h}, ${vis.k})`, cx, cy + 28, { fill: T.yellow, "font-size": 20, "font-weight": 600 }, stage);
+      const lR = txt(`r = ${vis.r || "?"}`, cx + r * 0.5, cy - 20, { fill: T.yellow, "font-size": 22, "font-weight": 600 }, stage);
       return {
         update(u, sIdx = 0, sU = u) {
           pop(dC, cx, cy, at(sIdx, sU, 1, 0.08, 0.45));
@@ -878,8 +878,8 @@
       const ra = el("rect", { x: hx - 14, y: hy - 14, width: 14, height: 14, fill: "none", stroke: T.yellow, "stroke-width": 2, transform: `rotate(-20 ${hx} ${hy})` }, stage);
       const dP = el("circle", { cx: px, cy: py, r: 8, fill: T.coral }, stage);
       const dH = el("circle", { cx: hx, cy: hy, r: 6, fill: T.teal }, stage);
-      const lP = txt(`P (${vis.x1}, ${vis.y1})`, px - 74, py - 6, { fill: T.coral, "font-size": 21, "font-weight": 700 }, stage);
-      const lD = txt(`d = ${vis.d}`, hx + 56, (py + hy) / 2, { fill: T.yellow, "font-size": 26, "font-weight": 700 }, stage);
+      const lP = txt(`P (${vis.x1}, ${vis.y1})`, px - 74, py - 6, { fill: T.coral, "font-size": 21, "font-weight": 600 }, stage);
+      const lD = txt(`d = ${vis.d}`, hx + 56, (py + hy) / 2, { fill: T.yellow, "font-size": 26, "font-weight": 600 }, stage);
       return {
         update(u, sIdx = 0, sU = u) {
           drawStroke(line, at(sIdx, sU, 0, 0.06, 0.65));
@@ -896,9 +896,9 @@
     if (t === "venn_overlap") {
       const c1 = el("circle", { cx: 360, cy: 176, r: 118, fill: T.blue, "fill-opacity": T.fillAlpha * 1.4, stroke: T.blue, "stroke-width": 3.4 }, stage);
       const c2 = el("circle", { cx: 600, cy: 176, r: 118, fill: T.purple, "fill-opacity": T.fillAlpha * 1.4, stroke: T.purple, "stroke-width": 3.4 }, stage);
-      const l1 = txt(`P: ${vis.p}`, 332, 176, { fill: T.ink, "font-size": 24, "font-weight": 700 }, stage);
-      const l2 = txt(`CS: ${vis.c}`, 628, 176, { fill: T.ink, "font-size": 24, "font-weight": 700 }, stage);
-      const lMid = txt(`${vis.both}`, 480, 176, { fill: T.yellow, "font-size": 30, "font-weight": 700 }, stage);
+      const l1 = txt(`P: ${vis.p}`, 332, 176, { fill: T.ink, "font-size": 24, "font-weight": 600 }, stage);
+      const l2 = txt(`CS: ${vis.c}`, 628, 176, { fill: T.ink, "font-size": 24, "font-weight": 600 }, stage);
+      const lMid = txt(`${vis.both}`, 480, 176, { fill: T.yellow, "font-size": 30, "font-weight": 600 }, stage);
       const lMeta = txt(`Total ${vis.total}  ·  Neither ${vis.neither}  ·  Union ${vis.total - vis.neither}`, 480, 336, { fill: T.muted, "font-size": 19 }, stage);
       return {
         update(u, sIdx = 0, sU = u) {
@@ -921,9 +921,9 @@
       const curve = el("path", { d: "M 230 62 Q 480 410 730 62", fill: "none", stroke: T.blue, "stroke-width": 4.2, "stroke-linecap": "round" }, stage);
       const d1 = el("circle", { cx: 344, cy, r: 8, fill: T.yellow }, stage);
       const d2 = el("circle", { cx: 616, cy, r: 8, fill: T.yellow }, stage);
-      const l1 = txt("α", 344, cy + 30, { fill: T.yellow, "font-size": 26, "font-style": "italic" }, stage);
-      const l2 = txt("β", 616, cy + 30, { fill: T.yellow, "font-size": 26, "font-style": "italic" }, stage);
-      const info = txt(`α + β = ${vis.s}   ·   αβ = ${vis.p}`, 480, 72, { fill: T.coral, "font-size": 24, "font-weight": 700 }, stage);
+      const l1 = txt("α", 344, cy + 30, { fill: T.yellow, "font-size": 26 }, stage);
+      const l2 = txt("β", 616, cy + 30, { fill: T.yellow, "font-size": 26 }, stage);
+      const info = txt(`α + β = ${vis.s}   ·   αβ = ${vis.p}`, 480, 72, { fill: T.coral, "font-size": 24, "font-weight": 600 }, stage);
       return {
         update(u, sIdx = 0, sU = u) {
           fade(axes, at(sIdx, sU, 0, 0.06, 0.45));
@@ -951,8 +951,8 @@
       const pathA = el("path", { d: pd, fill: "none", stroke: T.yellow, "stroke-width": 5, "stroke-linecap": "round", "stroke-linejoin": "round" }, stage);
       const dS = el("circle", { cx: ox, cy: oy, r: 9, fill: T.teal }, stage);
       const dG = el("circle", { cx: ox + gw, cy: oy - gh, r: 9.5, fill: T.yellow }, stage);
-      const lS = txt("Start (0, 0)", ox, oy + 32, { fill: T.teal, "font-size": 19, "font-weight": 700 }, stage);
-      const lG = txt(`Goal (${cols}, ${rows})`, ox + gw, oy - gh - 26, { fill: T.yellow, "font-size": 19, "font-weight": 700 }, stage);
+      const lS = txt("Start (0, 0)", ox, oy + 32, { fill: T.teal, "font-size": 19, "font-weight": 600 }, stage);
+      const lG = txt(`Goal (${cols}, ${rows})`, ox + gw, oy - gh - 26, { fill: T.yellow, "font-size": 19, "font-weight": 600 }, stage);
       return {
         update(u, sIdx = 0, sU = u) {
           gLines.forEach((ln, i) => drawStroke(ln, at(sIdx, sU, 0, 0.04 + i * 0.06, 0.34 + i * 0.06)));
@@ -978,7 +978,7 @@
           const x = startX + j * 86;
           const cg = el("g", {}, stage);
           el("circle", { cx: x, cy: y, r: 23, fill: active ? T.coral : T.dim, stroke: active ? T.yellow : T.blue, "stroke-width": active ? 3.2 : 1.8 }, cg);
-          txt(String(val), x, y, { fill: active ? T.bg : T.ink, "font-size": 19, "font-weight": active ? 700 : 600 }, cg);
+          txt(String(val), x, y, { fill: active ? T.bg : T.ink, "font-size": 19, "font-weight": active ? 600 : 500 }, cg);
           cells.push({ cg, row: i, active, x, y });
         });
       }
@@ -1008,7 +1008,7 @@
         }
       }
       const rectOutline = el("rect", { x: ox, y: oy - (n + 1) * ch, width: n * cw, height: (n + 1) * ch, fill: "none", stroke: T.yellow, "stroke-width": 3, rx: 5 }, stage);
-      const lbl = txt(`${vis.real_n} × (${vis.real_n} + 1) / 2 = ${vis.ans}`, 480, 348, { fill: T.yellow, "font-size": 24, "font-weight": 700 }, stage);
+      const lbl = txt(`${vis.real_n} × (${vis.real_n} + 1) / 2 = ${vis.ans}`, 480, 348, { fill: T.yellow, "font-size": 24, "font-weight": 600 }, stage);
       return {
         update(u, sIdx = 0, sU = u, expVal = null) {
           fade(stair1, at(sIdx, sU, 0, 0.08, 0.65));
@@ -1046,9 +1046,9 @@
         points: `${ox + pb},${oy} ${ox + s},${oy + pb} ${ox + pa},${oy + s} ${ox},${oy + pa}`,
         fill: T.yellow, "fill-opacity": 0.24, stroke: T.yellow, "stroke-width": 3.4,
       }, stage);
-      const lInner = txt(`c² = ${c * c}`, 480, oy + s / 2, { fill: T.yellow, "font-size": 28, "font-weight": 700 }, stage);
-      const lOut = txt(`${a} + ${b} = ${tot}`, 480, oy - 22, { fill: T.ink, "font-size": 19, "font-weight": 700 }, stage);
-      const lFormula = txt(`${a}² + ${b}² = ${c}²`, 480, oy + s + 34, { fill: T.green, "font-size": 23, "font-weight": 700 }, stage);
+      const lInner = txt(`c² = ${c * c}`, 480, oy + s / 2, { fill: T.yellow, "font-size": 28, "font-weight": 600 }, stage);
+      const lOut = txt(`${a} + ${b} = ${tot}`, 480, oy - 22, { fill: T.ink, "font-size": 19, "font-weight": 600 }, stage);
+      const lFormula = txt(`${a}² + ${b}² = ${c}²`, 480, oy + s + 34, { fill: T.green, "font-size": 23, "font-weight": 600 }, stage);
       return {
         update(u, sIdx = 0, sU = u) {
           drawStroke(outer, at(sIdx, sU, 0, 0.06, 0.65));
@@ -1079,10 +1079,10 @@
       const dA = el("circle", { cx: ax, cy: ay, r: 6.5, fill: T.coral }, stage);
       const dB = el("circle", { cx: bx, cy: by, r: 6.5, fill: T.coral }, stage);
       const dP = el("circle", { r: 7, fill: T.teal }, stage);
-      const lO = txt(`O (${central}°)`, cx, cy - 22, { fill: T.yellow, "font-size": 19, "font-weight": 700 }, stage);
-      const lA = txt("A", ax - 20, ay + 12, { fill: T.coral, "font-size": 21, "font-weight": 700 }, stage);
-      const lB = txt("B", bx + 20, by + 12, { fill: T.coral, "font-size": 21, "font-weight": 700 }, stage);
-      const lP = txt(`P (${central / 2}°)`, cx, cy - r - 20, { fill: T.teal, "font-size": 20, "font-weight": 700 }, stage);
+      const lO = txt(`O (${central}°)`, cx, cy - 22, { fill: T.yellow, "font-size": 19, "font-weight": 600 }, stage);
+      const lA = txt("A", ax - 20, ay + 12, { fill: T.coral, "font-size": 21, "font-weight": 600 }, stage);
+      const lB = txt("B", bx + 20, by + 12, { fill: T.coral, "font-size": 21, "font-weight": 600 }, stage);
+      const lP = txt(`P (${central / 2}°)`, cx, cy - r - 20, { fill: T.teal, "font-size": 20, "font-weight": 600 }, stage);
 
       return {
         update(u, sIdx = 0, sU = u, expVal = null) {
@@ -1135,7 +1135,7 @@
         fill: T.panel, stroke: T.panelBorder, "stroke-width": 1.4,
       }, gRow);
       const numBg = el("circle", { cx: 106, cy: y, r: 12, fill: T.dim }, gRow);
-      const numTxt = txt(String(i + 1), 106, y, { fill: T.muted, "font-size": 12, "font-family": "Inter, sans-serif", "font-weight": 700 }, gRow);
+      const numTxt = txt(String(i + 1), 106, y, { fill: T.muted, "font-size": 12, "font-family": "Inter, sans-serif", "font-weight": 600 }, gRow);
       const eqText = String(st.eq || "").slice(0, 52);
       const eqNode = txt(eqText, 134, y, {
         "text-anchor": "start",
@@ -1388,7 +1388,7 @@
     dom.exploreInput.max = String(cfg.max);
     dom.exploreInput.step = String(cfg.step);
     dom.exploreInput.value = String(exploreVal !== null ? exploreVal : cfg.value);
-    dom.exploreVal.textContent = exploreVal !== null ? cfg.format(exploreVal) : "Drag to explore live";
+    dom.exploreVal.textContent = exploreVal !== null ? cfg.format(exploreVal) : "Drag to explore";
     dom.exploreBar.classList.remove("hidden");
   }
 

@@ -106,6 +106,15 @@ class MathleHandler(BaseHTTPRequestHandler):
         parsed = urlparse(self.path)
         path = parsed.path
         qs = parse_qs(parsed.query)
+        # If Vercel forwards via /api/index without preserving original path in self.path, inspect headers
+        if path in ("/api/index", "/api/index.py"):
+            orig = self.headers.get("x-vercel-original-url") or self.headers.get("x-forwarded-uri") or ""
+            if orig:
+                op = urlparse(orig)
+                path = op.path
+                qs = parse_qs(op.query)
+            else:
+                path = "/"
 
         if path == "/api/daily":
             try:
@@ -173,7 +182,7 @@ class MathleHandler(BaseHTTPRequestHandler):
             self._serve_file(CACHE_VIDEOS / fname, support_range=True)
             return
 
-        if path == "/":
+        if path in ("", "/", "/index.html"):
             self._serve_file(STATIC_DIR / "index.html")
             return
 
@@ -183,11 +192,19 @@ class MathleHandler(BaseHTTPRequestHandler):
             self._serve_file(target)
             return
 
+        if path.startswith("/api/"):
+            self._send_json({"error": "Not found", "path": path}, 404)
+            return
+
         self.send_error(404)
 
     def do_POST(self):
         parsed = urlparse(self.path)
         path = parsed.path
+        if path in ("/api/index", "/api/index.py"):
+            orig = self.headers.get("x-vercel-original-url") or self.headers.get("x-forwarded-uri") or ""
+            if orig:
+                path = urlparse(orig).path
 
         if path == "/api/generate":
             try:

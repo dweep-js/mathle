@@ -1,8 +1,13 @@
 {
   "version": 2,
+  "outputDirectory": "static",
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/index.py" },
-    { "source": "/", "destination": "/static/index.html" },
-    { "source": "/(.*)", "destination": "/static/$1" }
-  ]
+    { "source": "/api/(.*)", "destination": "/api/index" },
+    { "source": "/(.*)", "destination": "/$1" }
+  ],
+  "functions": {
+    "api/index.py": {
+      "includeFiles": "{static/**,*.py}"
+    }
+  }
 }

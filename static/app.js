@@ -20,7 +20,7 @@
 
   let localState = loadJson(STORE_KEY, {});
   let prefs = Object.assign(
-    { videoBg: "black", voiceEnabled: true, voiceURI: "", voiceRate: 1.0 },
+    { videoBg: "black", voiceEnabled: true, neuralVoice: "en-GB-RyanNeural", voiceRate: 1.0 },
     loadJson(PREFS_KEY, {})
   );
   function savePrefs() { saveJson(PREFS_KEY, prefs); }
@@ -418,28 +418,8 @@
     if (e.target.id === "videoModal" && window.MathlePlayer) window.MathlePlayer.close();
   });
 
-  // Settings — ONLY Voice & Video Background (Black / White)
-  function populateVoices() {
-    if (!window.speechSynthesis) {
-      voiceSelect.innerHTML = `<option value="">Browser voice unavailable</option>`;
-      return;
-    }
-    const voices = (window.speechSynthesis.getVoices() || [])
-      .filter((v) => /^en/i.test(v.lang))
-      .sort((a, b) => a.name.localeCompare(b.name));
-    voiceSelect.innerHTML = `<option value="">Auto (best English voice)</option>`;
-    voices.forEach((v) => {
-      const opt = document.createElement("option");
-      opt.value = v.voiceURI;
-      opt.textContent = `${v.name} (${v.lang})`;
-      voiceSelect.appendChild(opt);
-    });
-    voiceSelect.value = prefs.voiceURI || "";
-  }
-  if (window.speechSynthesis) {
-    populateVoices();
-    window.speechSynthesis.addEventListener("voiceschanged", populateVoices);
-  }
+  // Settings — ONLY Neural Voice & Video Background (Black / White)
+  const testAudio = new Audio();
 
   function syncBgButtons() {
     bgBlackBtn.classList.toggle("active", draftBg !== "white");
@@ -453,8 +433,8 @@
     draftBg = prefs.videoBg === "white" ? "white" : "black";
     syncBgButtons();
     voiceEnabledInput.checked = Boolean(prefs.voiceEnabled);
+    voiceSelect.value = prefs.neuralVoice || "en-GB-RyanNeural";
     voiceRateSelect.value = String(prefs.voiceRate || 1);
-    populateVoices();
     settingsModal.classList.remove("hidden");
   }
 
@@ -462,24 +442,36 @@
   document.getElementById("closeSettingsBtn").addEventListener("click", () => settingsModal.classList.add("hidden"));
   settingsModal.addEventListener("click", (e) => { if (e.target === settingsModal) settingsModal.classList.add("hidden"); });
 
-  document.getElementById("testVoiceBtn").addEventListener("click", () => {
-    if (!window.speechSynthesis) return;
-    window.speechSynthesis.cancel();
-    const utt = new SpeechSynthesisUtterance("Let's see how this proof clicks into place.");
-    utt.rate = Number(voiceRateSelect.value) || 1;
-    const chosen = voiceSelect.value;
-    if (chosen) {
-      const v = (window.speechSynthesis.getVoices() || []).find((x) => x.voiceURI === chosen);
-      if (v) utt.voice = v;
+  document.getElementById("testVoiceBtn").addEventListener("click", async () => {
+    const btn = document.getElementById("testVoiceBtn");
+    const orig = btn.textContent;
+    btn.textContent = "Loading…";
+    btn.disabled = true;
+    try {
+      const p = new URLSearchParams({
+        text: "Let's see how this proof clicks cleanly into place.",
+        voice: voiceSelect.value || "en-GB-RyanNeural",
+        rate: String(Number(voiceRateSelect.value) || 1),
+      });
+      const resp = await fetch("/api/tts?" + p.toString());
+      if (!resp.ok) throw new Error("TTS unavailable");
+      const blob = await resp.blob();
+      testAudio.pause();
+      testAudio.src = URL.createObjectURL(blob);
+      await testAudio.play();
+    } catch (_) {
+      settingsSavedMsg.textContent = "Voice unavailable right now";
+    } finally {
+      btn.textContent = orig;
+      btn.disabled = false;
     }
-    window.speechSynthesis.speak(utt);
   });
 
   document.getElementById("saveSettingsBtn").addEventListener("click", () => {
     prefs = {
       videoBg: draftBg === "white" ? "white" : "black",
       voiceEnabled: Boolean(voiceEnabledInput.checked),
-      voiceURI: voiceSelect.value || "",
+      neuralVoice: voiceSelect.value || "en-GB-RyanNeural",
       voiceRate: Number(voiceRateSelect.value) || 1,
     };
     savePrefs();

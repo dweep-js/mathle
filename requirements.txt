@@ -1,1 +1,2 @@
-# Pure Python stdlib on Vercel — zero external dependencies needed!
+# Lightweight pure-Python neural TTS for natural voiceover (zero Manim/ffmpeg!)
+edge-tts>=7.0.0

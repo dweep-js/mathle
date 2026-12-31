@@ -4,13 +4,16 @@ No accounts, no login, no likes: streaks & heatmap live on the user's device
 (just like Wordle), reports open GitHub Issues directly for @dweep-js, and
 questions are saved in the GitHub Question Bank with Manim + Neural TTS videos.
 """
+import asyncio
 import datetime
+import hashlib
 import json
 import mimetypes
 import os
 import re
 import threading
 import traceback
+from collections import OrderedDict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -25,6 +28,72 @@ STATIC_DIR = BASE_DIR / "static"
 CACHE_VIDEOS = BASE_DIR / "cache" / "videos"
 
 RENDER_LOCK = threading.Lock()
+_TTS_CACHE = OrderedDict()
+_TTS_LOCK = threading.Lock()
+_TTS_MAX_ITEMS = 64
+
+ALLOWED_TTS_VOICES = {
+    "en-US-AriaNeural",
+    "en-US-GuyNeural",
+    "en-US-JennyNeural",
+    "en-GB-RyanNeural",
+    "en-GB-SoniaNeural",
+    "en-IN-PrabhatNeural",
+    "en-IN-NeerjaNeural",
+}
+
+
+def _rate_to_edge_str(raw_rate):
+    try:
+        r = float(raw_rate)
+    except Exception:
+        r = 1.0
+    r = max(0.7, min(1.5, r))
+    pct = round((r - 1.0) * 100)
+    return f"{pct:+d}%"
+
+
+async def _edge_synth_bytes(text, voice, rate_str):
+    import edge_tts
+    comm = edge_tts.Communicate(text=text, voice=voice, rate=rate_str)
+    buf = bytearray()
+    async for chunk in comm.stream():
+        if chunk.get("type") == "audio":
+            buf.extend(chunk["data"])
+    return bytes(buf)
+
+
+def _synth_tts_mp3(text, voice, raw_rate):
+    clean_text = re.sub(r"\s+", " ", (text or "").strip())[:500]
+    if not clean_text:
+        return b""
+    v = voice if voice in ALLOWED_TTS_VOICES else "en-US-AriaNeural"
+    rate_str = _rate_to_edge_str(raw_rate)
+    key = hashlib.sha1(f"{v}|{rate_str}|{clean_text}".encode("utf-8")).hexdigest()
+    with _TTS_LOCK:
+        hit = _TTS_CACHE.get(key)
+        if hit:
+            _TTS_CACHE.move_to_end(key)
+            return hit
+
+    candidates = [v] + [fb for fb in ("en-US-AriaNeural", "en-GB-RyanNeural", "en-IN-PrabhatNeural") if fb != v]
+    audio = b""
+    last_err = None
+    for cand in candidates:
+        try:
+            audio = asyncio.run(_edge_synth_bytes(clean_text, cand, rate_str))
+            if audio:
+                break
+        except Exception as e:
+            last_err = e
+    if not audio:
+        raise last_err or RuntimeError("TTS returned empty audio")
+
+    with _TTS_LOCK:
+        _TTS_CACHE[key] = audio
+        while len(_TTS_CACHE) > _TTS_MAX_ITEMS:
+            _TTS_CACHE.popitem(last=False)
+    return audio
 
 
 def _public_question(q, include_answer=False):
@@ -163,6 +232,26 @@ class MathleHandler(BaseHTTPRequestHandler):
             except Exception as e:
                 traceback.print_exc()
                 self._send_json({"error": str(e)}, 500)
+            return
+
+        if path == "/api/tts":
+            try:
+                text = (qs.get("text") or [""])[0]
+                voice = (qs.get("voice") or ["en-US-AriaNeural"])[0]
+                rate = (qs.get("rate") or ["1.0"])[0]
+                if not text.strip():
+                    self._send_json({"error": "Missing text"}, 400)
+                    return
+                mp3 = _synth_tts_mp3(text, voice, rate)
+                self.send_response(200)
+                self.send_header("Content-Type", "audio/mpeg")
+                self.send_header("Content-Length", str(len(mp3)))
+                self.send_header("Cache-Control", "public, max-age=86400, s-maxage=604800")
+                self.end_headers()
+                self.wfile.write(mp3)
+            except Exception as e:
+                traceback.print_exc()
+                self._send_json({"error": str(e)}, 502)
             return
 
         if path == "/api/config":

@@ -876,31 +876,120 @@
     dom.bgBtn.textContent = prefs.videoBg === "white" ? "White BG" : "Black BG";
   }
 
+  // -------------------------------------------------------------------------
+  // Audio Engine — Real Neural TTS (edge-tts MP3 via /api/tts) + pre-fetching
+  // Automatically falls back to browser speechSynthesis when offline.
+  // -------------------------------------------------------------------------
+  const audioEl = new Audio();
+  audioEl.preload = "auto";
+  const mp3Cache = new Map(); // cacheKey -> Promise<objectUrl|null>
+  let audioToken = 0;
+  let waitingForAudioEnd = false;
+  let holdTimer = null;
+
+  function ttsUrl(text, voice, rate) {
+    const p = new URLSearchParams({
+      text: String(text || "").trim(),
+      voice: voice || "en-GB-RyanNeural",
+      rate: String(rate || 1.0),
+    });
+    return "/api/tts?" + p.toString();
+  }
+
+  function prefetchStepAudio(text, voice, rate) {
+    const clean = String(text || "").trim();
+    if (!clean) return Promise.resolve(null);
+    const key = `${voice}|${rate}|${clean}`;
+    if (mp3Cache.has(key)) return mp3Cache.get(key);
+    const prom = fetch(ttsUrl(clean, voice, rate))
+      .then((r) => {
+        if (!r.ok) throw new Error("tts failed");
+        return r.blob();
+      })
+      .then((blob) => URL.createObjectURL(blob))
+      .catch(() => null);
+    mp3Cache.set(key, prom);
+    return prom;
+  }
+
+  function prefetchAllSteps(q) {
+    if (!q || !prefs.voiceEnabled) return;
+    const voice = prefs.neuralVoice || "en-GB-RyanNeural";
+    const rate = Number(prefs.voiceRate) || 1.0;
+    (q.steps || []).forEach((s) => {
+      if (s && s.say) prefetchStepAudio(s.say, voice, rate);
+    });
+  }
+
   function stopSpeech() {
+    audioToken += 1;
+    waitingForAudioEnd = false;
+    if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+    try {
+      audioEl.pause();
+      audioEl.currentTime = 0;
+    } catch (_) {}
     try {
       if (window.speechSynthesis) window.speechSynthesis.cancel();
     } catch (_) {}
   }
 
+  function fallbackBrowserSpeak(text, token) {
+    if (!window.speechSynthesis) { waitingForAudioEnd = false; return; }
+    const utt = new SpeechSynthesisUtterance(text);
+    utt.rate = Number(prefs.voiceRate) || 1.0;
+    const voices = window.speechSynthesis.getVoices() || [];
+    const preferred =
+      voices.find((v) => /natural|neural|google uk english male|samantha|aria|ryan/i.test(v.name)) ||
+      voices.find((v) => /^en/i.test(v.lang));
+    if (preferred) utt.voice = preferred;
+    utt.onend = () => {
+      if (token !== audioToken) return;
+      waitingForAudioEnd = false;
+    };
+    utt.onerror = () => {
+      if (token !== audioToken) return;
+      waitingForAudioEnd = false;
+    };
+    window.speechSynthesis.speak(utt);
+  }
+
   function speakCurrentStep() {
-    if (!prefs.voiceEnabled || !activeQ || !window.speechSynthesis) return;
+    if (!prefs.voiceEnabled || !activeQ) return;
     const steps = activeQ.steps || [];
     const s = steps[activeStep];
     if (!s || !s.say) return;
+
     stopSpeech();
-    const utt = new SpeechSynthesisUtterance(s.say);
-    utt.rate = Number(prefs.voiceRate) || 1.0;
-    const voices = window.speechSynthesis.getVoices() || [];
-    if (prefs.voiceURI) {
-      const match = voices.find((v) => v.voiceURI === prefs.voiceURI);
-      if (match) utt.voice = match;
-    } else {
-      const preferred =
-        voices.find((v) => /natural|neural|google uk english male|samantha|aria|andrew/i.test(v.name)) ||
-        voices.find((v) => /^en/i.test(v.lang));
-      if (preferred) utt.voice = preferred;
-    }
-    window.speechSynthesis.speak(utt);
+    const myToken = audioToken;
+    const voice = prefs.neuralVoice || "en-GB-RyanNeural";
+    const rate = Number(prefs.voiceRate) || 1.0;
+    waitingForAudioEnd = true;
+
+    prefetchStepAudio(s.say, voice, rate).then((objUrl) => {
+      if (myToken !== audioToken || !playing || !prefs.voiceEnabled) return;
+      if (!objUrl) {
+        fallbackBrowserSpeak(s.say, myToken);
+        return;
+      }
+      audioEl.src = objUrl;
+      audioEl.playbackRate = 1.0; // rate already applied by Neural TTS prosody for natural pitch!
+      audioEl.onended = () => {
+        if (myToken !== audioToken) return;
+        holdTimer = setTimeout(() => {
+          if (myToken !== audioToken) return;
+          waitingForAudioEnd = false;
+        }, 320);
+      };
+      audioEl.onerror = () => {
+        if (myToken !== audioToken) return;
+        fallbackBrowserSpeak(s.say, myToken);
+      };
+      audioEl.play().catch(() => {
+        if (myToken !== audioToken) return;
+        waitingForAudioEnd = false;
+      });
+    });
   }
 
   function fmtTime(sec) {
@@ -947,7 +1036,16 @@
       fpsTimer = 0;
     }
 
-    curTime += dt * speed;
+    // Never cut narration off mid-sentence: hold gently at end of step until voice finishes!
+    const steps = (activeQ && activeQ.steps && activeQ.steps.length) ? activeQ.steps : [{}];
+    const stepDur = totalTime / steps.length;
+    const curStepEnd = (activeStep + 1) * stepDur - 0.04;
+    let nextTime = curTime + dt * speed;
+    if (prefs.voiceEnabled && waitingForAudioEnd && nextTime >= curStepEnd) {
+      nextTime = Math.min(curTime, curStepEnd);
+    }
+
+    curTime = nextTime;
     if (curTime >= totalTime) {
       curTime = totalTime;
       playing = false;
@@ -1015,6 +1113,7 @@
       applyTheme();
       scene = buildScene(dom.svg, q.visual, q, THEMES[prefs.videoBg === "white" ? "white" : "black"]);
       dom.modal.classList.remove("hidden");
+      prefetchAllSteps(q);
       renderFrame(true);
       startLoop();
       speakCurrentStep();

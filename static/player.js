@@ -1121,18 +1121,54 @@
       };
     }
 
-    // Elegant presentation slide stack fallback for custom Gemini/Groq puzzles
+    // Keynote derivation board for custom Study Solver / Gemini / Groq questions
     const steps = (q.steps && q.steps.length) ? q.steps : [{ eq: q.answer_display || "", say: "" }];
-    const lineGroups = steps.map((st, i) => {
-      const y = 66 + i * (250 / Math.max(1, steps.length));
+    const count = steps.length;
+    const rowH = Math.min(44, 300 / Math.max(1, count));
+    const totalH = count * rowH;
+    const startY = (VH - totalH) / 2 + rowH / 2;
+    const rows = steps.map((st, i) => {
+      const y = startY + i * rowH;
       const gRow = el("g", {}, stage);
-      el("rect", { x: 110, y: y - 16, width: 740, height: 32, rx: 6, fill: T.panel, stroke: T.panelBorder, "stroke-width": 1 }, gRow);
-      txt(`${i + 1}.  ${String(st.eq || "").slice(0, 56)}`, 480, y, { fill: i === steps.length - 1 ? T.green : T.ink, "font-size": 18, "font-weight": i === steps.length - 1 ? 700 : 500 }, gRow);
-      return gRow;
+      const box = el("rect", {
+        x: 78, y: y - rowH * 0.41, width: 804, height: rowH * 0.82, rx: 7,
+        fill: T.panel, stroke: T.panelBorder, "stroke-width": 1.4,
+      }, gRow);
+      const numBg = el("circle", { cx: 106, cy: y, r: 12, fill: T.dim }, gRow);
+      const numTxt = txt(String(i + 1), 106, y, { fill: T.muted, "font-size": 12, "font-family": "Inter, sans-serif", "font-weight": 700 }, gRow);
+      const eqText = String(st.eq || "").slice(0, 52);
+      const eqNode = txt(eqText, 134, y, {
+        "text-anchor": "start",
+        fill: T.ink,
+        "font-size": count > 6 ? 16 : 18,
+        "font-weight": i === count - 1 ? 700 : 500,
+      }, gRow);
+      const beatTxt = st.visual_beat
+        ? txt(String(st.visual_beat).toUpperCase().slice(0, 22), 864, y, {
+            "text-anchor": "end",
+            fill: T.muted,
+            "font-size": 10.5,
+            "font-family": "Inter, sans-serif",
+            "font-weight": 600,
+            "letter-spacing": 0.9,
+          }, gRow)
+        : null;
+      return { gRow, box, numBg, numTxt, eqNode, beatTxt, isLast: i === count - 1 };
     });
     return {
-      update(u, stepIdx) {
-        lineGroups.forEach((gr, i) => fade(gr, i <= stepIdx ? 1 : 0, 6));
+      update(u, sIdx = 0, sU = u) {
+        rows.forEach((r, i) => {
+          const shown = at(sIdx, sU, i, 0.04, 0.34);
+          fade(r.gRow, i < sIdx ? 0.62 : shown, 8);
+          const active = i === sIdx;
+          const accent = r.isLast ? T.green : T.yellow;
+          r.box.setAttribute("stroke", active ? accent : T.panelBorder);
+          r.box.setAttribute("stroke-width", active ? "2.2" : "1.2");
+          r.numBg.setAttribute("fill", active ? accent : T.dim);
+          r.numTxt.setAttribute("fill", active ? T.bg : T.muted);
+          r.eqNode.setAttribute("fill", active ? accent : (r.isLast && i < sIdx ? T.green : T.ink));
+          if (r.beatTxt) r.beatTxt.setAttribute("fill", active ? accent : T.muted);
+        });
       },
     };
   }

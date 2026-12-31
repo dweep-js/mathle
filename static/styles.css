@@ -388,6 +388,35 @@ button, input, select { font: inherit; color: inherit; }
 
 .next-random-row { display: flex; justify-content: center; }
 
+/* Study Solver tab */
+.solve-textarea {
+  width: 100%;
+  min-height: 112px;
+  padding: 13px 15px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--base);
+  color: var(--text);
+  font-family: var(--font-math);
+  font-size: 1.08rem;
+  line-height: 1.5;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.14s ease;
+}
+.solve-textarea:focus { border-color: var(--love); }
+.solve-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.solve-hint { font-size: 0.76rem; color: var(--muted); }
+.solve-steps-list { display: flex; flex-direction: column; gap: 8px; }
+.solve-step-row {
+  padding: 10px 13px;
+  border-radius: 6px;
+  background: var(--base);
+  border: 1px solid var(--border);
+}
+.solve-step-eq { color: var(--gold); font-family: var(--font-math); font-size: 1rem; font-weight: 600; }
+.solve-step-say { color: var(--subtle); font-size: 0.84rem; line-height: 1.48; margin-top: 3px; }
+
 /* Modals */
 .modal-backdrop {
   position: fixed;

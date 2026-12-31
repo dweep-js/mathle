@@ -323,6 +323,19 @@ class MathleHandler(BaseHTTPRequestHandler):
             self._send_json({"answer_display": q["answer_display"], "locked": True})
             return
 
+        if path == "/api/solve":
+            body = self._read_json()
+            problem = body.get("question", "")
+            try:
+                solved = question_gen.solve_custom_question(problem)
+                self._send_json({"ok": True, "lesson": solved})
+            except ValueError as e:
+                self._send_json({"error": str(e)}, 400)
+            except Exception as e:
+                traceback.print_exc()
+                self._send_json({"error": str(e)}, 502)
+            return
+
         if path == "/api/report":
             body = self._read_json()
             qid = body.get("question_id", "")

@@ -1141,6 +1141,109 @@ def _call_groq(api_key, seed):
     return q
 
 
+SOLVE_PROMPT = """You are a gifted 3Blue1Brown-style math tutor turning a student's question into an interactive animated slide lesson for "Mathle".
+
+Solve the following math problem completely, accurately, and double-check every single step internally BEFORE responding.
+
+Problem from student:
+\"\"\"{problem}\"\"\"
+
+=== TEACHING STYLE (DEEP, CLEAR, "WHY-FIRST") ===
+Write EXACTLY 6 to 7 focused steps for a ~1:06–1:24 animated presentation synced to natural spoken neural TTS:
+- "eq": SHORT visual line for the screen (max ~52 characters). Either pure math OR `"Short label:   math"` (use 2+ spaces after `:` or `?` so the label renders cleanly beside KaTeX math!). Never jam prose sentences inside pure math.
+- "say": A warm, clear, patient spoken explanation (24–42 words) explaining **WHY** we make each move, not just *what* we do. Never skip algebraic steps or drop a formula without intuition. Write math in natural spoken English ("three over two" instead of "3/2", "x squared" instead of "x²", "minus" instead of "−") so the neural voice sounds human.
+- "visual_beat": 3–6 words describing what to highlight on screen during this sentence.
+- Step arc:
+  1. Frame the question clearly & note what makes it interesting or tricky.
+  2. Build the core geometric/conceptual picture.
+  3. Motivate the key identity, theorem, or clever move (*why* it works!).
+  4. Identify given values, signs, and common traps.
+  5. Show explicit step-by-step algebra (no skipped jumps).
+  6. Simplify clearly to the exact final answer + quick sanity check.
+
+=== STRICT JSON OUTPUT (NO markdown fences, NO extra text) ===
+{
+  "chapter": "Primary topic (e.g. Calculus, Algebra, Geometry, Probability)",
+  "title": "Clean 3-5 word title for this problem",
+  "question": "Cleaned restatement of the student's question in Unicode math.",
+  "answer_display": "Exact final answer (e.g. 3/2, 42, 2√3, or 1-i)",
+  "steps": [
+    {"eq": "short visual line 1", "say": "natural why-first narration 1", "visual_beat": "frame problem visually"},
+    {"eq": "short visual line 2", "say": "natural why-first narration 2", "visual_beat": "build core picture"},
+    {"eq": "short visual line 3", "say": "natural why-first narration 3", "visual_beat": "justify key rule"},
+    {"eq": "short visual line 4", "say": "natural why-first narration 4", "visual_beat": "set up values"},
+    {"eq": "short visual line 5", "say": "natural why-first narration 5", "visual_beat": "work through algebra"},
+    {"eq": "Answer:   exact result", "say": "final answer plus sanity check", "visual_beat": "highlight final answer"}
+  ],
+  "visual": {"type": "steps"}
+}"""
+
+
+def solve_custom_question(problem_text):
+    """Turn any user-pasted math question into a verified 6-7 step animated Mathle lesson."""
+    clean = re.sub(r"\s+", " ", (problem_text or "").strip())[:1500]
+    if len(clean) < 3:
+        raise ValueError("Please enter a math question first.")
+    cfg = load_config()
+    prompt = SOLVE_PROMPT.replace("{problem}", clean)
+    errors = []
+
+    if cfg.get("gemini_api_key"):
+        body = json.dumps({
+            "contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": {"temperature": 0.4, "responseMimeType": "application/json"},
+        }).encode("utf-8")
+        for model in ("gemini-2.5-flash", "gemini-2.0-flash"):
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={urllib.parse.quote(cfg['gemini_api_key'])}"
+            req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"}, method="POST")
+            try:
+                with urllib.request.urlopen(req, timeout=25) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                raw = data["candidates"][0]["content"]["parts"][0]["text"]
+                res = _extract_json(raw)
+                res["id"] = _make_id("solve", clean)
+                res["source"] = f"Study Solver ({model})"
+                res["visual"] = {"type": "steps"}
+                res["created_date"] = datetime.date.today().isoformat()
+                return res
+            except Exception as e:
+                errors.append(f"{model}: {e}")
+
+    if cfg.get("groq_api_key"):
+        url = "https://api.groq.com/openai/v1/chat/completions"
+        body = json.dumps({
+            "model": "llama-3.3-70b-versatile",
+            "messages": [{"role": "user", "content": prompt}],
+            "temperature": 0.35,
+            "response_format": {"type": "json_object"},
+        }).encode("utf-8")
+        req = urllib.request.Request(
+            url,
+            data=body,
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {cfg['groq_api_key']}",
+                "User-Agent": "Mathle/1.0",
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=25) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            res = _extract_json(data["choices"][0]["message"]["content"])
+            res["id"] = _make_id("solve", clean)
+            res["source"] = "Study Solver (Groq Llama 3.3)"
+            res["visual"] = {"type": "steps"}
+            res["created_date"] = datetime.date.today().isoformat()
+            return res
+        except Exception as e:
+            errors.append(f"groq: {e}")
+
+    if not cfg.get("gemini_api_key") and not cfg.get("groq_api_key"):
+        raise RuntimeError("No GEMINI_API_KEY or GROQ_API_KEY is configured on the server.")
+    raise RuntimeError("Could not solve right now: " + "; ".join(errors[:2]))
+
+
 def verify_solvable(q):
     """Strict mathematical gate ensuring every served question is genuinely solvable & well-formed."""
     if not isinstance(q, dict):

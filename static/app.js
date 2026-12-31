@@ -144,6 +144,8 @@
   const masteryWrap = document.getElementById("masteryWrap");
   const tabDailyBtn = document.getElementById("tabDailyBtn");
   const tabRandomBtn = document.getElementById("tabRandomBtn");
+  const tabSolveBtn = document.getElementById("tabSolveBtn");
+  let lastSolvedLesson = null;
 
   // Settings DOM (ONLY Voice & Video Background)
   const settingsModal = document.getElementById("settingsModal");
@@ -402,11 +404,97 @@
     return card;
   }
 
+  function renderSolveView() {
+    const card = document.createElement("section");
+    card.className = "post-card featured";
+    card.innerHTML = `
+      <div class="post-head">
+        <span class="pill rose">Study Solver</span>
+        <span class="gen-date">Not saved to streak or feed</span>
+      </div>
+      <h2 class="post-title">Turn any question into a lesson</h2>
+      <textarea class="solve-textarea js-solve-in" placeholder="Paste any math problem you're studying (e.g. Evaluate ∫ x·e^x dx, or Find the sum of 1/2 + 2/4 + 3/8 + …)…">${esc(lastSolvedLesson ? lastSolvedLesson.question : "")}</textarea>
+      <div class="solve-actions">
+        <span class="solve-hint">Tip: press Ctrl+Enter · uses your server Gemini/Groq key</span>
+        <button type="button" class="btn primary js-solve-go">Solve &amp; Animate</button>
+      </div>
+      <div class="banner err hidden js-solve-err"></div>
+    `;
+
+    const ta = card.querySelector(".js-solve-in");
+    const go = card.querySelector(".js-solve-go");
+    const errEl = card.querySelector(".js-solve-err");
+
+    async function runSolve() {
+      const text = ta.value.trim();
+      if (!text) {
+        ta.focus();
+        return;
+      }
+      errEl.classList.add("hidden");
+      go.disabled = true;
+      go.textContent = "Solving…";
+      try {
+        const { ok, data } = await apiPost("/api/solve", { question: text });
+        if (!ok) throw new Error(data.error || "Could not solve right now.");
+        lastSolvedLesson = data.lesson;
+        renderView();
+        openPlayer(data.lesson, data.lesson.answer_display);
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove("hidden");
+      } finally {
+        go.disabled = false;
+        go.textContent = "Solve & Animate";
+      }
+    }
+
+    go.addEventListener("click", runSolve);
+    ta.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        e.preventDefault();
+        runSolve();
+      }
+    });
+    feedContainer.appendChild(card);
+
+    if (lastSolvedLesson) {
+      const res = document.createElement("article");
+      res.className = "post-card";
+      const rows = (lastSolvedLesson.steps || [])
+        .map((s, i) => `
+          <div class="solve-step-row">
+            <div class="solve-step-eq">${i + 1}. ${esc(s.eq || "")}</div>
+            <div class="solve-step-say">${esc(s.say || "")}</div>
+          </div>
+        `).join("");
+      res.innerHTML = `
+        <div class="post-head">
+          <span class="pill rose">${esc(lastSolvedLesson.chapter || "Solution")}</span>
+          <span class="pill status-solved">Answer: ${esc(lastSolvedLesson.answer_display || "")}</span>
+          <span class="gen-date">${esc(lastSolvedLesson.source || "")}</span>
+        </div>
+        <h3 class="post-title">${esc(lastSolvedLesson.title || "Walkthrough")}</h3>
+        <div class="solve-steps-list">${rows}</div>
+        <div class="social-bar">
+          <button type="button" class="soc-btn video js-replay-solve">▶ Replay Presentation</button>
+        </div>
+      `;
+      res.querySelector(".js-replay-solve").addEventListener("click", () => {
+        openPlayer(lastSolvedLesson, lastSolvedLesson.answer_display);
+      });
+      feedContainer.appendChild(res);
+    }
+  }
+
   function renderView() {
     tabDailyBtn.classList.toggle("active", mode === "daily");
     tabRandomBtn.classList.toggle("active", mode === "random");
+    if (tabSolveBtn) tabSolveBtn.classList.toggle("active", mode === "solve");
     feedContainer.innerHTML = "";
-    if (mode === "random" && randomQ) {
+    if (mode === "solve") {
+      renderSolveView();
+    } else if (mode === "random" && randomQ) {
       feedContainer.appendChild(renderCard(randomQ, { isRandom: true, featured: true }));
       const row = document.createElement("div");
       row.className = "next-random-row";
@@ -447,6 +535,7 @@
 
   tabDailyBtn.addEventListener("click", () => { mode = "daily"; loadFeed(); });
   tabRandomBtn.addEventListener("click", () => loadRandomUnsolved(randomQ ? randomQ.id : ""));
+  if (tabSolveBtn) tabSolveBtn.addEventListener("click", () => { mode = "solve"; renderView(); });
 
   document.getElementById("closeVideoBtn").addEventListener("click", () => window.MathlePlayer && window.MathlePlayer.close());
   document.getElementById("videoModal").addEventListener("click", (e) => {

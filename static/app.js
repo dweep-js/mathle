@@ -248,6 +248,20 @@
     try {
       const { ok, data } = await apiPost("/api/video", { question_id: q.id });
       if (!ok) throw new Error(data.error || "Video render failed");
+      if (data.status === "rendering") {
+        videoLoader.classList.add("hidden");
+        const stepRows = (data.steps || [])
+          .map((s, i) => `<div style="padding:8px 11px;border-radius:8px;background:#1f1d2e;border:1px solid rgba(235,188,186,.16);margin-top:6px;">
+            <div style="color:#f6c177;font-family:var(--font-math);font-size:1rem;">${i + 1}. ${esc(s.eq || "")}</div>
+            <div style="color:#908caa;font-size:0.84rem;margin-top:3px;">${esc(s.say || "")}</div>
+          </div>`)
+          .join("");
+        videoError.innerHTML = `<div style="color:#ebbcba;font-weight:600;font-size:0.95rem;margin-bottom:6px;white-space:normal;font-family:var(--font-sans);">⏳ ${esc(data.message || "Rendering video...")}</div>${stepRows}`;
+        videoError.style.color = "#e0def4";
+        videoError.classList.remove("hidden");
+        videoStatusTag.textContent = data.triggered ? "Queued on GitHub Actions" : "Step-by-Step Solution";
+        return;
+      }
       const url = data.video_url + (data.remote ? "" : "?v=" + Date.now());
       videoUrlCache[q.id] = url;
       videoLoader.classList.add("hidden");

@@ -121,7 +121,7 @@ def build_manim_script(q, durations, pad=0.45):
                 self.add(header, rule)
 
                 # Equation stack on right (or centered if no diagram)
-                has_diagram = vtype in ("limit_sinc", "derivative", "quadratic", "complex", "parabola", "line_dist", "infinite_gp", "odd_squares", "circle", "lattice")
+                has_diagram = vtype in ("limit_sinc", "derivative", "quadratic", "complex", "parabola", "line_dist", "infinite_gp", "odd_squares", "circle", "lattice", "trig_double", "binomial", "cond_prob", "venn_overlap", "vieta_roots")
                 eq_anchor_x = 3.25 if has_diagram else 0.0
                 eq_max_w = 5.4 if has_diagram else 11.2
 
@@ -343,6 +343,72 @@ def build_manim_script(q, durations, pad=0.45):
                             pts.append([ox + x_c*dx, oy + y_c*dy, 0])
                     path.set_points_as_corners(pts)
                     return VGroup(grid, start, goal, path)
+
+                if t == "trig_double":
+                    p0 = [cx - 1.8, cy - 1.1, 0]
+                    p1 = [cx + 1.8, cy - 1.1, 0]
+                    p2 = [cx + 1.8, cy + 1.2, 0]
+                    tri = Polygon(p0, p1, p2, color=BLUE_M, fill_color=BLUE_M, fill_opacity=0.16, stroke_width=3)
+                    la = mtext(f"{vis['a']}", size=24, color=CORAL_M).next_to(Line(p1, p2), RIGHT, buff=0.15)
+                    lb = mtext(f"{vis['b']}", size=24, color=TEAL_M).next_to(Line(p0, p1), DOWN, buff=0.15)
+                    lc = mtext(f"{vis['c']}", size=24, color=YELLOW_M).move_to([cx - 0.15, cy + 0.35, 0])
+                    return VGroup(tri, la, lb, lc)
+
+                if t == "binomial":
+                    n = min(4, vis.get("n", 4))
+                    r = vis.get("r", 2)
+                    rows = [[1], [1, 1], [1, 2, 1], [1, 3, 3, 1], [1, 4, 6, 4, 1]]
+                    nodes = VGroup()
+                    labels = VGroup()
+                    for i in range(n + 1):
+                        y = cy + 1.4 - i * 0.72
+                        row = rows[i]
+                        for j, val in enumerate(row):
+                            x = cx + (j - (len(row) - 1) / 2.0) * 0.9
+                            active = (i == n and j == r)
+                            c = Circle(radius=0.27, color=YELLOW_M if active else BLUE_M,
+                                       fill_color=CORAL_M if active else "#26233a", fill_opacity=0.95, stroke_width=2.2 if active else 1.4).move_to([x, y, 0])
+                            tx = mtext(str(val), size=18, color=BG if active else WHITE_M, weight=BOLD if active else NORMAL).move_to([x, y, 0])
+                            nodes.add(c)
+                            labels.add(tx)
+                    return VGroup(nodes, labels)
+
+                if t == "cond_prob":
+                    ms = vis.get("min_sum", 9)
+                    tiles = VGroup()
+                    hi = VGroup()
+                    cell = 0.56
+                    ox = cx - 3 * cell
+                    oy = cy + 2.5 * cell
+                    for d1 in range(1, 7):
+                        for d2 in range(1, 7):
+                            ok = (d1 + d2 >= ms)
+                            six = (d1 == 6 or d2 == 6)
+                            col = YELLOW_M if (ok and six) else (TEAL_M if ok else "#26233a")
+                            sq = Square(side_length=cell * 0.88, fill_color=col, fill_opacity=0.88 if ok else 0.45, stroke_color=BG, stroke_width=1.4)
+                            sq.move_to([ox + (d2 - 0.5) * cell, oy - (d1 - 0.5) * cell, 0])
+                            if ok and six:
+                                hi.add(sq)
+                            else:
+                                tiles.add(sq)
+                    return VGroup(tiles, hi)
+
+                if t == "venn_overlap":
+                    c1 = Circle(radius=1.35, color=BLUE_M, fill_color=BLUE_M, fill_opacity=0.2, stroke_width=3).move_to([cx - 0.78, cy, 0])
+                    c2 = Circle(radius=1.35, color=TEAL_M, fill_color=TEAL_M, fill_opacity=0.2, stroke_width=3).move_to([cx + 0.78, cy, 0])
+                    lp = mtext(f"P: {vis['p']}", size=22, color=WHITE_M).move_to([cx - 1.25, cy, 0])
+                    lc = mtext(f"CS: {vis['c']}", size=22, color=WHITE_M).move_to([cx + 1.25, cy, 0])
+                    return VGroup(c1, c2, lp, lc)
+
+                if t == "vieta_roots":
+                    ax = Axes(x_range=[-1, 8, 1], y_range=[-4, 6, 2], x_length=5.4, y_length=3.6,
+                              axis_config={{"color": MUTED_M, "stroke_width": 2}}).move_to(RIGHT * cx + UP * cy)
+                    s, p = vis["s"], vis["p"]
+                    curve = ax.plot(lambda x: x * x - s * x + p, x_range=[0.2, min(7.8, s - 0.2)], color=BLUE_M, stroke_width=3)
+                    disc = math.sqrt(max(0, s * s - 4 * p))
+                    d1 = Dot(ax.c2p((s - disc) / 2, 0), color=YELLOW_M, radius=0.09)
+                    d2 = Dot(ax.c2p((s + disc) / 2, 0), color=YELLOW_M, radius=0.09)
+                    return VGroup(ax, curve, d1, d2)
                 return VGroup()
 
             def _animate_diagram_step(self, vtype, vis, idx, dg):

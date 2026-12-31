@@ -270,7 +270,46 @@ class MathleHandler(BaseHTTPRequestHandler):
 
             video_base = os.environ.get("VIDEO_BASE_URL", "").rstrip("/")
             if video_base:
-                self._send_json({"video_url": f"{video_base}/{q['id']}.mp4", "cached": True, "remote": True})
+                url = f"{video_base}/{q['id']}.mp4"
+                import urllib.request
+                exists = False
+                try:
+                    req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "Mathle/1.0"})
+                    with urllib.request.urlopen(req, timeout=4) as r:
+                        exists = (200 <= r.status < 300)
+                except Exception:
+                    exists = False
+                if exists:
+                    self._send_json({"video_url": url, "cached": True, "remote": True})
+                    return
+                triggered = False
+                gh_tok = os.environ.get("GITHUB_TOKEN", "")
+                gh_repo = os.environ.get("GITHUB_REPO", "")
+                if gh_tok and gh_repo:
+                    try:
+                        dreq = urllib.request.Request(
+                            f"https://api.github.com/repos/{gh_repo}/actions/workflows/daily-render.yml/dispatches",
+                            data=json.dumps({"ref": "main", "inputs": {"question_id": q["id"]}}).encode("utf-8"),
+                            method="POST",
+                            headers={
+                                "Authorization": f"Bearer {gh_tok}",
+                                "Accept": "application/vnd.github+json",
+                                "X-GitHub-Api-Version": "2022-11-28",
+                                "User-Agent": "Mathle/1.0",
+                                "Content-Type": "application/json",
+                            },
+                        )
+                        urllib.request.urlopen(dreq, timeout=6).read()
+                        triggered = True
+                    except Exception:
+                        pass
+                self._send_json({
+                    "status": "rendering",
+                    "triggered": triggered,
+                    "steps": q.get("steps", []),
+                    "answer_display": q.get("answer_display", ""),
+                    "message": "Video queued on GitHub Actions (~60s) — here is the step-by-step solution meanwhile!" if triggered else "Video not rendered yet — here is the step-by-step solution!",
+                })
                 return
 
             if os.environ.get("VERCEL"):

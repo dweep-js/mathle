@@ -1,3 +1,1 @@
-# Vercel serverless dependencies (lightweight — zero Manim/Cairo bloat).
-# Optional: add psycopg[binary] if connecting Neon Postgres directly in Python.
-psycopg[binary]>=3.1
+# Pure Python stdlib on Vercel — zero external dependencies needed!

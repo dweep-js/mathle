@@ -102,19 +102,23 @@ class MathleHandler(BaseHTTPRequestHandler):
             while chunk := f.read(65536):
                 self.wfile.write(chunk)
 
-    def do_GET(self):
+    def _resolve_path_and_qs(self):
         parsed = urlparse(self.path)
         path = parsed.path
         qs = parse_qs(parsed.query)
-        # If Vercel forwards via /api/index without preserving original path in self.path, inspect headers
-        if path in ("/api/index", "/api/index.py"):
+        if "__route" in qs and qs["__route"]:
+            path = "/api/" + qs["__route"][0].lstrip("/")
+            qs.pop("__route", None)
+        elif path in ("/api/index", "/api/index.py"):
             orig = self.headers.get("x-vercel-original-url") or self.headers.get("x-forwarded-uri") or ""
             if orig:
                 op = urlparse(orig)
                 path = op.path
                 qs = parse_qs(op.query)
-            else:
-                path = "/"
+        return path, qs
+
+    def do_GET(self):
+        path, qs = self._resolve_path_and_qs()
 
         if path == "/api/daily":
             try:
@@ -199,12 +203,7 @@ class MathleHandler(BaseHTTPRequestHandler):
         self.send_error(404)
 
     def do_POST(self):
-        parsed = urlparse(self.path)
-        path = parsed.path
-        if path in ("/api/index", "/api/index.py"):
-            orig = self.headers.get("x-vercel-original-url") or self.headers.get("x-forwarded-uri") or ""
-            if orig:
-                path = urlparse(orig).path
+        path, _ = self._resolve_path_and_qs()
 
         if path == "/api/generate":
             try:
